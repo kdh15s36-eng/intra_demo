@@ -1,0 +1,40 @@
+/* SCV NET 체험판 화면 */
+#demoPick { position: fixed; inset: 0; z-index: 5000; overflow-y: auto; background: radial-gradient(1200px 600px at 20% -10%, #FFE8D6 0%, transparent 60%), #F7F5F2; display: flex; align-items: flex-start; justify-content: center; padding: 48px 18px; font-family: inherit; transition: opacity .3s; }
+#demoPick.out { opacity: 0; pointer-events: none; }
+.dp-box { width: 100%; max-width: 520px; color: #1C1F26; }
+.dp-logo { width: 52px; height: 52px; border-radius: 16px; background: #F5822A; color: #1C1F26; font-weight: 900; font-size: 24px; display: flex; align-items: center; justify-content: center; }
+.dp-kicker { margin: 18px 0 0; font-size: 13px; font-weight: 700; color: #9A3F0A; letter-spacing: .02em; }
+.dp-box h1 { margin: 4px 0 0; font-size: 28px; line-height: 1.25; font-weight: 800; }
+.dp-sub { margin: 10px 0 0; font-size: 15px; line-height: 1.65; color: #3D4450; }
+.dp-q { margin: 26px 0 10px; font-size: 14px; font-weight: 700; color: #3D4450; }
+.dp-list { display: flex; flex-direction: column; gap: 10px; }
+.dp-card { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 16px; border: 1px solid #E6E8EC; border-radius: 18px; background: #fff; color: #1C1F26; font: inherit; text-align: left; cursor: pointer; transition: border-color .15s, transform .15s, box-shadow .15s; }
+.dp-card:hover, .dp-card:focus-visible { border-color: #F5822A; box-shadow: 0 6px 20px rgba(245,130,42,.15); outline: none; transform: translateY(-1px); }
+.dp-av { flex: 0 0 48px; height: 48px; border-radius: 16px; background: #FFE8D6; color: #9A3F0A; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+.dp-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.dp-t b { font-size: 16px; }
+.dp-t small { font-size: 13px; color: #5B6472; }
+.dp-t em { font-style: normal; font-size: 12.5px; color: #3D4450; margin-top: 3px; }
+.dp-go { font-size: 20px; color: #9AA1AC; }
+.dp-foot { margin: 18px 0 0; font-size: 12px; color: #5B6472; text-align: center; }
+
+.demo-chip { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border: 1px solid rgba(245,130,42,.45); border-radius: 17px; background: rgba(245,130,42,.10); color: var(--text); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
+.demo-chip .dc-dot { width: 7px; height: 7px; border-radius: 50%; background: #F5822A; }
+.demo-chip .dc-who { font-weight: 500; color: var(--text-dim); }
+@media (max-width: 768px) { .demo-chip { height: 30px; padding: 0 10px; font-size: 12px; } .demo-chip .dc-who { display: none; } }
+
+#demoMenu { position: fixed; top: 64px; right: 16px; z-index: 3300; width: 260px; padding: 10px; border-radius: 16px; background: var(--card); color: var(--text); box-shadow: 0 14px 36px rgba(28,31,38,.2), 0 0 0 1px var(--border); }
+#demoMenu .dm-h { margin: 2px 6px 0; font-size: 12px; color: var(--text-dim); }
+#demoMenu .dm-who { margin: 2px 6px 8px; font-size: 13px; }
+#demoMenu button { display: block; width: 100%; min-height: 42px; padding: 0 10px; border: 0; border-radius: 10px; background: transparent; color: var(--text); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+#demoMenu button:hover { background: var(--hover); }
+
+#demoTips { position: fixed; right: 20px; bottom: 20px; z-index: 3300; width: 330px; padding: 14px; border-radius: 20px; background: var(--card); color: var(--text); box-shadow: 0 16px 40px rgba(28,31,38,.22), 0 0 0 1px var(--border); }
+.dt-head { display: flex; align-items: center; margin: 0 2px 8px 6px; }
+.dt-head b { flex: 1; font-size: 15px; }
+.dt-head button { width: 36px; height: 36px; border: 0; border-radius: 10px; background: var(--hover); color: var(--text); cursor: pointer; }
+.dt-item { display: grid; grid-template-columns: 28px 1fr; column-gap: 10px; width: 100%; padding: 10px; border: 0; border-radius: 14px; background: transparent; color: var(--text); font: inherit; font-size: 14px; font-weight: 600; text-align: left; cursor: pointer; }
+.dt-item:hover { background: var(--hover); }
+.dt-item span { grid-row: span 2; width: 28px; height: 28px; border-radius: 9px; background: #F5822A; color: #1C1F26; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+.dt-item small { font-size: 12px; font-weight: 400; color: var(--text-dim); }
+@media (max-width: 768px) { #demoTips { left: 10px; right: 10px; width: auto; bottom: calc(80px + env(safe-area-inset-bottom)); } #demoMenu { top: 58px; right: 10px; } }

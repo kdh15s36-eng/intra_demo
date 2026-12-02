@@ -1,0 +1,252 @@
+/* SCV NET v2 · 05-theme — index.html 에서 순서대로 불러옴 (순서 바꾸지 말 것) */
+/* ═══════════════ 글래스모피즘 레이어 (v42) ═══════════════ */
+
+/* 배경 그라데이션 */
+body {
+  background: var(--grad-bg);
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+
+/* ── 다크 모드 토큰 반전 ── */
+[data-theme="dark"] {
+  --bg: #1a1613;
+  --bg-2: #232026;
+  --card: #26262b;
+  --card-2: #2f2d33;
+  --border: rgba(255,255,255,0.10);
+  --text: #f2f0ec;
+  --text-dim: #b7b1a8;
+  --text-faint: #857f76;
+  --accent: #F5822A;
+  --accent-2: #FF9A4D;
+  --accent-soft: rgba(245,130,42,0.16);
+  --success: #34d399;
+  --warning: #fbbf24;
+  --danger: #f87171;
+  --info: #60a5fa;
+  --glass-border: rgba(255,255,255,0.12);
+  --grad-bg: linear-gradient(160deg, #1a1613 0%, #17141a 100%);
+  --shadow: 0 8px 28px rgba(0,0,0,0.40);
+  --shadow-lg: 0 16px 44px rgba(0,0,0,0.55);
+  --hover: rgba(255,255,255,0.06);
+}
+
+/* 부드러운 테마 전환 */
+body, .card, .kpi, .modal, .sidebar, .topbar, .approval-row,
+.mobile-tabbar, .tabbar, .login-box, .field input, .field select, .field textarea {
+  transition: background-color .25s ease, color .25s ease, border-color .25s ease;
+}
+
+/* ── 유리 표면 (카드류·로그인 박스) ── */
+.card, .kpi, .login-box {
+  background: var(--card);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 0.5px solid var(--glass-border);
+  box-shadow: var(--shadow);
+}
+/* 명시적 무블러 (모든 브라우저) */
+.card.flat {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+/* 긴 표를 담은 카드는 블러 제거 (저사양 스크롤 보호) */
+.card:has(.table) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* 강조 유리 (마이페이지 대시보드 등 재사용용) */
+.glass-strong {
+  background: var(--accent-soft);
+  -webkit-backdrop-filter: var(--glass-blur-strong);
+  backdrop-filter: var(--glass-blur-strong);
+  border: 0.5px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+
+/* ── 출퇴근 강조 히어로 (다크 유리 + 브랜드 글로우) ── */
+.checkin-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+
+/* ── 상단바 / 사이드바 유리 바 ── */
+.topbar {
+  background: var(--bg-2);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border-bottom: 0.5px solid var(--glass-border);
+}
+.sidebar {
+  background: var(--bg-2);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border-right: 0.5px solid var(--glass-border);
+}
+.topbar-action, .user-chip, .topbar-search { background: var(--card); }
+
+/* ── 결재/목록 행: 반투명만 (블러 없음, 밀도 유지) ── */
+.approval-row { background: var(--card); }
+
+/* ── 모달 유리 ── */
+.modal {
+  background: var(--card);
+  -webkit-backdrop-filter: var(--glass-blur-strong);
+  backdrop-filter: var(--glass-blur-strong);
+  border: 0.5px solid var(--glass-border);
+  box-shadow: var(--shadow-lg);
+}
+.modal-backdrop {
+  background: rgba(0,0,0,0.55);
+}
+
+/* ── 알림 팝업: 글래스모피즘 제거 (불투명 솔리드) ── */
+#notificationModal .modal {
+  background: var(--bg);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 1px solid var(--border);
+}
+#notificationModal.modal-backdrop {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* ── 호버 상태 토큰화 (다크 대응) ── */
+.nav-item:hover { background: var(--hover); color: var(--text); }
+.list-item:hover { background: var(--hover); }
+.table th { background: var(--hover); }
+.table tr:hover td { background: var(--hover); }
+
+/* ── 테마 토글 버튼 ── */
+#themeToggle { font-size: 17px; }
+
+/* ── 모바일 탭바 유리 바 ── */
+@media (max-width: 768px) {
+  .mobile-tabbar {
+    -webkit-backdrop-filter: var(--glass-blur-strong);
+    backdrop-filter: var(--glass-blur-strong);
+    border-top: 0.5px solid var(--glass-border);
+  }
+}
+
+/* ── 로그인: 흰색 글래스 + 반응형 ── */
+.login-box { box-shadow: var(--shadow-lg); }
+@media (max-width: 480px) {
+  #login { padding: 16px; align-items: flex-start; padding-top: 8vh; }
+  .login-box { padding: 24px 20px; border-radius: 14px; max-width: 100%; }
+  .login-title { font-size: 18px; }
+}
+
+/* ── 모션 최소화 배려 ── */
+@media (prefers-reduced-motion: reduce) {
+  body, .card, .kpi, .modal, .sidebar, .topbar, .approval-row,
+  .mobile-tabbar, .tabbar, .login-box { transition: none; }
+  .view.active { animation: none; }
+}
+
+/* ═══════════════ 추가 테마 (산/바다/캐릭터) ═══════════════ */
+[data-theme="mountain"] {
+  --bg:#eaf3ea; --bg-2:#ffffff;
+  --card:#ffffff; --card-2:#eef2ee;
+  --border:rgba(30,60,30,0.10); --text:#1f2a1f; --text-dim:#566b56; --text-faint:#8aa08a;
+  --accent:#3f9d4a; --accent-2:#2f7d3a; --accent-soft:rgba(63,157,74,0.12);
+  --success:#059669; --warning:#d97706; --danger:#dc2626; --info:#2563eb;
+  --glass-border:rgba(255,255,255,0.72);
+  --grad-bg:linear-gradient(180deg,#cfeaff 0%,#e8f5e9 45%,#d7ecd7 100%);
+  --shadow:0 8px 24px rgba(30,60,30,0.10); --shadow-lg:0 16px 40px rgba(30,60,30,0.16);
+  --hover:rgba(30,60,30,0.05);
+}
+[data-theme="ocean"] {
+  --bg:#0b2942; --bg-2:#14324b;
+  --card:#123048; --card-2:#1c3c56;
+  --border:rgba(150,220,255,0.14); --text:#eaf6ff; --text-dim:#a9cbe0; --text-faint:#7ea3bd;
+  --accent:#22b8d6; --accent-2:#4dd0e1; --accent-soft:rgba(34,184,214,0.18);
+  --success:#34d399; --warning:#fbbf24; --danger:#f87171; --info:#60a5fa;
+  --glass-border:rgba(150,220,255,0.16);
+  --grad-bg:linear-gradient(180deg,#0a2e4d 0%,#0e3a5c 40%,#10506e 100%);
+  --shadow:0 8px 28px rgba(0,10,20,0.45); --shadow-lg:0 16px 44px rgba(0,10,20,0.6);
+  --hover:rgba(150,220,255,0.08);
+}
+[data-theme="character"] {
+  --bg:#f4f8f5; --bg-2:#ffffff;
+  --card:#ffffff; --card-2:#eef2ee;
+  --border:rgba(120,80,40,0.10); --text:#2a2018; --text-dim:#7a6a58; --text-faint:#ab9a86;
+  --accent:#F5822A; --accent-2:#E06B18; --accent-soft:rgba(245,130,42,0.12);
+  --success:#059669; --warning:#d97706; --danger:#dc2626; --info:#2563eb;
+  --glass-border:rgba(255,255,255,0.74);
+  --grad-bg:linear-gradient(160deg,#eef8f0 0%,#fbf7f1 52%,#eaf1fb 100%);
+  --shadow:0 8px 24px rgba(120,80,40,0.10); --shadow-lg:0 16px 40px rgba(120,80,40,0.16);
+  --hover:rgba(120,80,40,0.05);
+}
+/* 배경 풍경 레이어 (고정) */
+body::before {
+  content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
+  background-repeat:no-repeat; background-position:bottom center; background-size:cover;
+}
+[data-theme="mountain"] body::before { background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%201440%20800%27%20preserveAspectRatio%3D%27xMidYMax%20slice%27%3E%20%3Ccircle%20cx%3D%271130%27%20cy%3D%27170%27%20r%3D%2766%27%20fill%3D%27%23fdf3b8%27%20opacity%3D%270.85%27%2F%3E%20%3Cpath%20d%3D%27M0%20560%20L220%20380%20L400%20520%20L640%20340%20L880%20540%20L1120%20360%20L1440%20540%20L1440%20800%20L0%20800%20Z%27%20fill%3D%27%23c3e0b0%27%2F%3E%20%3Cpath%20d%3D%27M0%20640%20L260%20450%20L520%20640%20L760%20460%20L1040%20660%20L1440%20490%20L1440%20800%20L0%20800%20Z%27%20fill%3D%27%2393c67d%27%2F%3E%20%3Cpath%20d%3D%27M640%20340%20L604%20396%20L676%20396%20Z%27%20fill%3D%27%23f5fbef%27%2F%3E%20%3Cpath%20d%3D%27M1120%20360%20L1086%20414%20L1154%20414%20Z%27%20fill%3D%27%23f5fbef%27%2F%3E%20%3Cpath%20d%3D%27M0%20720%20L200%20560%20L360%20720%20L560%20570%20L820%20730%20L1080%20580%20L1440%20700%20L1440%20800%20L0%20800%20Z%27%20fill%3D%27%235fa356%27%2F%3E%20%3Cpath%20d%3D%27M560%20570%20L528%20620%20L592%20620%20Z%27%20fill%3D%27%23f5fbef%27%20opacity%3D%270.92%27%2F%3E%20%3Cpath%20d%3D%27M1080%20580%20L1050%20628%20L1112%20628%20Z%27%20fill%3D%27%23f5fbef%27%20opacity%3D%270.92%27%2F%3E%20%3C%2Fsvg%3E"); }
+[data-theme="ocean"] body::before { background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%201440%20800%27%20preserveAspectRatio%3D%27xMidYMax%20slice%27%3E%20%3Ccircle%20cx%3D%271150%27%20cy%3D%27160%27%20r%3D%2758%27%20fill%3D%27%23cdefff%27%20opacity%3D%270.45%27%2F%3E%20%3Ccircle%20cx%3D%271150%27%20cy%3D%27160%27%20r%3D%2792%27%20fill%3D%27%23cdefff%27%20opacity%3D%270.12%27%2F%3E%20%3Ccircle%20cx%3D%27250%27%20cy%3D%27300%27%20r%3D%279%27%20fill%3D%27%23bfeeff%27%20opacity%3D%270.35%27%2F%3E%20%3Ccircle%20cx%3D%27305%27%20cy%3D%27250%27%20r%3D%276%27%20fill%3D%27%23bfeeff%27%20opacity%3D%270.30%27%2F%3E%20%3Ccircle%20cx%3D%27210%27%20cy%3D%27240%27%20r%3D%275%27%20fill%3D%27%23bfeeff%27%20opacity%3D%270.28%27%2F%3E%20%3Ccircle%20cx%3D%271015%27%20cy%3D%27330%27%20r%3D%278%27%20fill%3D%27%23bfeeff%27%20opacity%3D%270.30%27%2F%3E%20%3Ccircle%20cx%3D%271065%27%20cy%3D%27290%27%20r%3D%275%27%20fill%3D%27%23bfeeff%27%20opacity%3D%270.25%27%2F%3E%20%3Cpath%20d%3D%27M0%20560%20Q180%20520%20360%20560%20T720%20560%20T1080%20560%20T1440%20560%20L1440%20800%20L0%20800%20Z%27%20fill%3D%27%23155b7d%27%20opacity%3D%270.65%27%2F%3E%20%3Cpath%20d%3D%27M0%20630%20Q180%20590%20360%20630%20T720%20630%20T1080%20630%20T1440%20630%20L1440%20800%20L0%20800%20Z%27%20fill%3D%27%231f7ba0%27%20opacity%3D%270.8%27%2F%3E%20%3Cpath%20d%3D%27M0%20700%20Q180%20664%20360%20700%20T720%20700%20T1080%20700%20T1440%20700%20L1440%20800%20L0%20800%20Z%27%20fill%3D%27%232ca0c4%27%2F%3E%20%3C%2Fsvg%3E"); }
+
+/* ── 사내 라운지 모바일 최적화 ── */
+@media (max-width: 768px) {
+  /* 헤더를 압축해 대화 공간 확보 */
+  #view-chat #chatHeader { margin-bottom: 10px; }
+  #view-chat #chatHeader .page-desc { display: none; }
+  #view-chat #chatHeader .page-title { font-size: 18px; }
+
+  /* 채팅창을 화면에 꽉 차게 (탭바·주소창·노치 대응, dvh 사용) */
+  #view-chat .chat-shell {
+    height: calc(100dvh - 150px) !important;
+    min-height: 0 !important;
+    border-radius: 14px;
+  }
+  #view-chat .chat-messages { padding: 12px 10px; gap: 8px; }
+
+  /* 입력바: 탭에서 손가락에 닿기 쉬운 크기, iOS 확대 방지(16px) */
+  #view-chat .chat-input-bar { padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); gap: 6px; }
+  #view-chat #chatInput { font-size: 16px; padding: 10px 12px; }
+  #view-chat .chat-attach-btn { padding: 10px 12px !important; font-size: 18px; }
+  #view-chat .chat-send-btn { padding: 10px 14px; white-space: nowrap; }
+
+  /* 말풍선을 모바일 폭에 맞게 넓히고 이미지도 화면 비율로 */
+  #view-chat #chatMessages > div { max-width: 88% !important; }
+  #view-chat .chat-media { max-width: 64vw !important; max-height: 46vh !important; }
+}
+
+/* 아주 좁은 화면: 전송 버튼을 아이콘만 */
+@media (max-width: 380px) {
+  #view-chat .chat-send-btn { padding: 10px 12px; }
+}
+/* ── 스케줄 셀: 밝은 테마(라이트·캐릭터)에선 진한 글자로 대비 확보 ── */
+:root .sch-cell.office,  [data-theme="character"] .sch-cell.office  { color: #1d4ed8; }
+:root .sch-cell.field,   [data-theme="character"] .sch-cell.field   { color: #dc2626; }
+:root .sch-cell.off,     [data-theme="character"] .sch-cell.off     { color: #b45309; }
+:root .sch-cell.leave,   [data-theme="character"] .sch-cell.leave   { color: #047857; }
+:root .sch-cell.standby, [data-theme="character"] .sch-cell.standby { color: #7c3aed; }
+/* 다크·산·바다는 위에서 지정한 밝은 글자색을 그대로 사용 (재확인) */
+[data-theme="dark"] .sch-cell.office,   [data-theme="ocean"] .sch-cell.office,   [data-theme="mountain"] .sch-cell.office   { color: #93c5fd; }
+[data-theme="dark"] .sch-cell.field,    [data-theme="ocean"] .sch-cell.field,    [data-theme="mountain"] .sch-cell.field    { color: #fca5a5; }
+[data-theme="dark"] .sch-cell.off,      [data-theme="ocean"] .sch-cell.off,      [data-theme="mountain"] .sch-cell.off      { color: #fcd34d; }
+[data-theme="dark"] .sch-cell.leave,    [data-theme="ocean"] .sch-cell.leave,    [data-theme="mountain"] .sch-cell.leave    { color: #86efac; }
+[data-theme="dark"] .sch-cell.standby,  [data-theme="ocean"] .sch-cell.standby,  [data-theme="mountain"] .sch-cell.standby  { color: #c4b5fd; }
+/* 토·일 헤더 색도 산 테마(밝은 배경)에서 너무 연하지 않게 */
+[data-theme="mountain"] .sch-table th.day-sat .day-name, [data-theme="mountain"] .sch-table th.day-sat .day-date { color: #2563eb; }
+[data-theme="mountain"] .sch-table th.day-sun .day-name, [data-theme="mountain"] .sch-table th.day-sun .day-date { color: #dc2626; }
+/* 주간보고 엑셀 미리보기 표 */
+.wr-preview-sheet { overflow-x: hidden; }
+.wr-preview-sheet table { border-collapse: collapse; font-size: 12px; table-layout: fixed; width: 100%; }
+.wr-preview-sheet td, .wr-preview-sheet th { border: 1px solid var(--border); padding: 4px 6px; color: var(--text); vertical-align: middle; white-space: normal; overflow-wrap: break-word; word-break: break-word; }
+.wr-preview-sheet td:empty { padding: 2px; }
+/* 주간보고 미리보기 시트 탭 */
+.wr-sheet-tabs { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 14px; border-bottom: 2px solid var(--border); padding-bottom: 0; }
+.wr-sheet-tab { padding: 8px 16px; border: none; background: transparent; color: var(--text-dim); font-size: 13px; font-weight: 600; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -2px; border-radius: 6px 6px 0 0; }
+.wr-sheet-tab:hover { background: var(--hover); color: var(--text); }
+.wr-sheet-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+/* 생일 축하 팝업 */
+@keyframes bdayFloaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes bdayCakePop { 0% { transform: scale(0.6); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
+.bday-float { display: inline-block; animation: bdayFloaty 1.8s ease-in-out infinite; }

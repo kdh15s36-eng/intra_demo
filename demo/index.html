@@ -1,0 +1,2209 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<script>if (!/\/$/.test(location.pathname) && !/\.html$/.test(location.pathname)) location.replace(location.pathname + '/' + location.search + location.hash);</script>
+<script src="demo-assets/demo-boot.js?v=1"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>SCV NET 체험판</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#ffffff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="SCV NET">
+<link rel="apple-touch-icon" href="../icon-192.png">
+<link rel="icon" type="image/png" href="../icon-192.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<script src="demo-assets/demo-db.js?v=1"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="//dapi.kakao.com/v2/maps/sdk.js?appkey=4a57aeb683c0644ae0eb6cf406f84700&libraries=services&autoload=false"></script>
+<script src="//t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+<script>
+// 테마 초기화 (첫 페인트 전 실행 → 깜빡임 방지)
+// 화면 분위기(scv-fx: fancy 화려하게 / calm 은은하게) × 화면 색(scv-color: light 화이트 / dark 다크)
+(function(){
+  try {
+    var ls = localStorage;
+    var fx = ls.getItem('scv-fx'), color = ls.getItem('scv-color');
+    if (!fx || !color) {
+      // 예전 저장값에서 한 번 옮겨옴 (v106: 처음엔 화려하게)
+      var mode = ls.getItem('scv-theme-mode') || 'character';
+      if (!ls.getItem('scv-theme-reset-v106')) { mode = 'character'; ls.setItem('scv-theme-reset-v106', '1'); }
+      var sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      fx = fx || (mode === 'character' ? 'fancy' : 'calm');
+      color = color || ((mode === 'dark' || (mode === 'system' && sysDark)) ? 'dark' : 'light');
+      ls.setItem('scv-fx', fx); ls.setItem('scv-color', color);
+    }
+    var theme = color === 'dark' ? 'dark' : (fx === 'fancy' ? 'character' : 'light');
+    document.documentElement.setAttribute('data-theme', theme);
+    if (fx === 'fancy') document.documentElement.setAttribute('data-fx', 'fancy');
+    var colors = { dark:'#1a1613', character:'#eef8f0', light:'#FFFFFF' };
+    var m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.setAttribute('content', colors[theme] || '#FFFFFF');
+  } catch(e) {}
+})();
+</script>
+<link rel="stylesheet" href="css/01-base.css?v=1">
+<link rel="stylesheet" href="css/02-layout.css?v=1">
+<link rel="stylesheet" href="css/03-mobile.css?v=1">
+<link rel="stylesheet" href="css/04-schedule.css?v=1">
+<link rel="stylesheet" href="css/05-theme.css?v=1">
+<link rel="stylesheet" href="css/06-motion.css?v=1">
+<link rel="stylesheet" href="css/07-design.css?v=1">
+<link rel="stylesheet" href="css/08-v2.css?v=1">
+<link rel="stylesheet" href="css/09-messenger.css?v=1">
+</head>
+<body>
+
+
+<!-- ========================= 스플래시 ========================= -->
+<div id="splash">
+  <img class="splash-mascot" src="mascot-tino.webp" alt="" onload="this.parentNode.classList.add('has-mascot')" onerror="this.remove()">
+  <div class="splash-logo">SCV NET</div>
+  <div class="splash-spinner"></div>
+  <div class="splash-sub">불러오는 중...</div>
+</div>
+
+<!-- ========================= 로그인 ========================= -->
+<div id="login">
+  <div class="login-wrap">
+  <div class="login-art" id="loginArt" aria-hidden="true">
+    <div class="la-img" id="loginArtImg"></div>
+    <div class="la-cap"><span class="la-chip" id="loginChip"></span><div class="la-say" id="loginSay"></div></div>
+  </div>
+  <div class="login-box">
+    <div class="brand">
+      <div class="brand-logo">
+        <img src="data:image/jpeg;base64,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" alt="THE SCV AGENCY">
+      </div>
+      <div>
+        <div class="brand-name">THE SCV<span class="agency"> AGENCY</span></div>
+        <div class="brand-sub">INTRANET · 사내 시스템</div>
+      </div>
+    </div>
+    <div class="login-title">로그인</div>
+    <div class="login-desc">사번과 비밀번호로 접속하세요</div>
+    <div class="field">
+      <label>사번</label>
+      <input id="loginId" placeholder="SCV-001" value="SCV-0"
+        onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();document.getElementById('loginPw').focus();}">
+    </div>
+    <div class="field">
+      <label>비밀번호</label>
+      <input id="loginPw" type="password" placeholder="********" value=""
+        onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();submitLogin();}">
+    </div>
+    <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-dim);margin:2px 0 12px;cursor:pointer">
+      <input type="checkbox" id="rememberId" onchange="saveRememberIdPref()" style="width:16px;height:16px;cursor:pointer">
+      아이디 기억하기
+    </label>
+    <button class="btn btn-primary btn-block" onclick="login(false)" id="loginBtn">로그인</button>
+    <button class="btn btn-secondary btn-block" onclick="login(true)" id="autoLoginBtn" style="margin-top:8px">🔐 자동 로그인</button>
+    <div class="login-hint" id="loginHint">
+      💡 사번과 비밀번호로 로그인하세요.<br>
+      <b>자동 로그인</b>을 사용하면 다음 방문 시 입력 없이 자동 진입됩니다 (공용 PC에서는 사용 자제).<br>
+      체험판이에요. 체험할 사람을 고르면 바로 들어가요.
+    </div>
+  </div>
+  </div>
+</div>
+
+<!-- ========================= 메인 앱 ========================= -->
+<div id="app">
+  <div class="sidebar-backdrop" onclick="toggleSidebar(false)"></div>
+  <div class="layout">
+    <aside class="sidebar v2nav" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand">
+          <div class="brand-logo">
+            <img src="data:image/jpeg;base64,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" alt="THE SCV AGENCY">
+          </div>
+          <div>
+            <div class="brand-name">THE SCV<span class="agency"> AGENCY</span></div>
+            <div class="brand-sub">INTRANET</div>
+          </div>
+        </div>
+      </div>
+      <!-- v2.0 메뉴: 왼쪽 검은 세로줄(큰 메뉴) + 업무 하위 메뉴 -->
+      <nav class="rail" aria-label="주 메뉴">
+        <button type="button" class="rail-logo" onclick="navigate('home')" aria-label="홈으로">S</button>
+        <button type="button" class="rail-item" data-group="home" onclick="navigate('home')"><span class="nav-icon">🏠</span><span class="rail-label">홈</span></button>
+        <button type="button" class="rail-item" data-group="chat" onclick="navigate('chat')"><span class="nav-icon">💬</span><span class="rail-label">메신저</span><span class="nav-badge" id="navBadgeChat" style="display:none">0</span></button>
+        <button type="button" class="rail-item" data-group="work" onclick="goWork()"><span class="nav-icon">💼</span><span class="rail-label">업무</span><span class="nav-badge" id="railBadgeWork" style="display:none">0</span></button>
+        <button type="button" class="rail-item" data-group="notice" onclick="navigate('notice')"><span class="nav-icon">📢</span><span class="rail-label">공지</span><span class="nav-badge" id="navBadgeNotice" style="display:none">0</span></button>
+        <button type="button" class="rail-item" data-group="files" onclick="navigate('files')"><span class="nav-icon">📁</span><span class="rail-label">자료실</span></button>
+        <button type="button" class="rail-item" data-group="directory" onclick="navigate('directory')"><span class="nav-icon">👥</span><span class="rail-label">직원</span></button>
+        <div class="rail-spacer"></div>
+        <button type="button" class="rail-item" data-group="admin" id="navAdmin" onclick="navigate('admin')"><span class="nav-icon">⚙️</span><span class="rail-label">관리</span></button>
+        <button type="button" class="rail-item" data-group="mypage" onclick="navigate('mypage')"><span class="nav-icon">👤</span><span class="rail-label">내 정보</span></button>
+      </nav>
+      <div class="subnav" id="workSubnav" aria-label="업무 메뉴">
+        <div class="subnav-title">업무</div>
+        <div class="sidebar-section">근태</div>
+        <div class="nav-item" data-view="attendance"><span class="nav-icon">⏰</span>출퇴근</div>
+        <div class="nav-item" data-view="schedule"><span class="nav-icon">📅</span>스케줄</div>
+        <div class="nav-item" data-view="leave"><span class="nav-icon">🏖️</span>연차 · 휴가</div>
+        <div class="nav-item" data-view="weekly"><span class="nav-icon">📋</span>주간 업무</div>
+        <div class="sidebar-section">결재</div>
+        <div class="nav-item" data-view="approval"><span class="nav-icon">✅</span>결재함<span class="nav-badge" id="navBadgeApproval" style="display:none">0</span></div>
+        <div class="nav-link" onclick="goNewDraft()"><span class="nav-icon">✍️</span>새 기안</div>
+        <div class="sidebar-section">비용</div>
+        <div class="nav-item" data-view="expense"><span class="nav-icon">💳</span>지출 내역</div>
+        <div class="nav-link" onclick="goSettle()"><span class="nav-icon">🧾</span>월말 정산</div>
+        <div class="sidebar-section">현장</div>
+        <div class="nav-item" data-view="raise"><span class="nav-icon">💰</span>근무자 급여 인상<span class="nav-badge" id="navBadgeRaise" style="display:none">0</span></div>
+        <div class="nav-item" data-view="punk"><span class="nav-icon">📉</span>펑크율<span class="nav-badge" id="navBadgePunk" style="display:none">0</span></div>
+        <div class="nav-item" data-view="incidents"><span class="nav-icon">🚨</span>사고 기록부</div>
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+        <div class="topbar-title" id="topbarTitle">홈</div>
+        <button class="topbar-action" title="알림" onclick="openNotifications()">🔔<span class="notif-badge" id="notifBadge" style="display:none">0</span></button>
+        <div class="user-chip" onclick="navigate('mypage')">
+          <div class="avatar" id="userAvatar">김</div>
+          <div class="user-chip-name" id="userChipName">—</div>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- v2.0 모바일: 업무 하위 메뉴를 가로 칩으로 -->
+        <div class="work-chips" id="workChips" aria-label="업무 메뉴">
+          <button type="button" data-view="attendance">출퇴근</button><button type="button" data-view="schedule">스케줄</button><button type="button" data-view="leave">연차·휴가</button><button type="button" data-view="weekly">주간 업무</button><button type="button" data-view="approval">결재함</button><button type="button" data-view="expense">지출</button><button type="button" data-view="raise">급여 인상</button><button type="button" data-view="punk">펑크율</button><button type="button" data-view="incidents">사고 기록부</button>
+        </div>
+
+        <!-- ===== v2.0 현장: 근무자 급여 인상 · 펑크율 (내용은 js/26-field.js 가 그림) ===== -->
+        <section class="view" id="view-raise"><div class="fr-root" data-kind="raise"></div></section>
+        <section class="view" id="view-punk"><div class="fr-root" data-kind="punk"></div></section>
+
+        <!-- ===== 홈 ===== -->
+        <section class="view active" id="view-home">
+          <!-- 홈 히어로: 인사 · 계절 그림(화려하게) · 캐릭터 말풍선 · 출퇴근 도장 -->
+          <section class="home-hero" id="homeHero">
+            <div class="hh-art" id="hhArt" onclick="heroArtClick(event)"><div class="hh-img" id="hhImg"></div></div>
+            <canvas class="hh-fx" id="hhFx" aria-hidden="true"></canvas>
+            <img class="hh-mascot" id="hhMascot" alt="" aria-hidden="true" onclick="heroMascotClick()">
+            <div class="hh-in">
+              <div class="hh-chip" id="hhChip" style="display:none"></div>
+              <div class="page-title hh-greet"><span class="hh-wave" id="hhWave">👋</span> <span id="greeting">환영합니다</span></div>
+              <div class="page-desc" id="todayDesc"></div>
+              <div id="birthdayBanner" style="margin-top:8px;display:none"></div>
+              <div class="hh-bubble" id="hhBubble"><span class="hh-speaker" id="hhSpeaker">티노</span><span id="hhBubbleTxt"></span></div>
+              <div class="hh-summary" id="hhSummary"></div>
+              <div class="hh-actions">
+                <button class="btn btn-primary hh-check" id="hhCheckBtn" onclick="heroCheckAction()">⏰ 출근하기</button>
+                <div class="hh-stamp" id="hhStamp" aria-label="출근 도장"><small>THE SCV</small><b id="hhStampTime">--:--</b><span>출근</span></div>
+              </div>
+              <div class="hh-done" id="hhDone">
+                <svg class="hh-ring" viewBox="0 0 64 64" aria-hidden="true"><circle class="bgc" cx="32" cy="32" r="28"/><circle class="fg" id="hhRingFg" cx="32" cy="32" r="28"/></svg>
+                <div><div class="hh-done-t1" id="hhDoneT1">오늘 0시간 0분 근무</div><div class="hh-done-t2">수고했어요! 조심히 들어가세요 🙌</div></div>
+              </div>
+            </div>
+          </section>
+
+          <div class="grid grid-4" style="margin-bottom: 20px;">
+            <div class="kpi">
+              <div class="kpi-icon">⏰</div>
+              <div class="kpi-label">오늘 근무</div>
+              <div class="kpi-value" id="homeWorkTime">미출근</div>
+              <div class="kpi-sub" id="homeCheckInTime">출근 버튼을 눌러주세요</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-icon">🏖️</div>
+              <div class="kpi-label">잔여 연차</div>
+              <div class="kpi-value"><span id="homeAnnualLeft">15</span><span style="font-size:14px;color:var(--text-dim)">/<span id="homeAnnualTotal">15</span>일</span></div>
+              <div class="kpi-sub" id="homeAnnualSub">0일 사용</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-icon">✅</div>
+              <div class="kpi-label">결재 대기</div>
+              <div class="kpi-value"><span id="kpiInboxCount">0</span><span style="font-size:14px;color:var(--text-dim)">건</span></div>
+              <div class="kpi-sub">처리 필요</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-icon">📢</div>
+              <div class="kpi-label">신규 공지</div>
+              <div class="kpi-value"><span id="homeNewNoticeCount">0</span><span style="font-size:14px;color:var(--text-dim)">건</span></div>
+              <div class="kpi-sub">최근 7일 이내</div>
+            </div>
+          </div>
+
+          <!-- 오늘 할 일 위젯 -->
+          <div class="card" id="homeTodoCard" style="display:none;margin-bottom:16px;border-left:4px solid var(--accent)">
+            <div class="card-header">
+              <div class="card-title">📋 오늘 할 일</div>
+            </div>
+            <div id="homeTodoList"></div>
+          </div>
+
+          <!-- 관리자 현황판 (ADMIN/HR만) -->
+          <div class="card" id="adminDashCard" style="display:none;margin-bottom:16px;border-left:4px solid var(--accent)">
+            <div class="card-header">
+              <div class="card-title">👔 관리자 현황판</div>
+              <span style="font-size:11px;color:var(--text-dim)" id="adminDashDate"></span>
+            </div>
+            <div class="grid grid-3" style="gap:10px;margin-bottom:12px">
+              <div style="background:var(--bg-2);border-radius:10px;padding:12px">
+                <div style="font-size:11px;color:var(--text-dim)">오늘 출근 현황</div>
+                <div style="font-size:20px;font-weight:700;margin-top:4px"><span id="dashCheckedIn">0</span><span style="font-size:12px;color:var(--text-dim)"> / <span id="dashTotalEmp">0</span>명</span></div>
+                <div style="font-size:11px;color:var(--text-dim);margin-top:2px" id="dashOnLeave">휴가 0명</div>
+              </div>
+              <div style="background:var(--bg-2);border-radius:10px;padding:12px">
+                <div style="font-size:11px;color:var(--text-dim)">이번 주 주간업무</div>
+                <div style="font-size:20px;font-weight:700;margin-top:4px"><span id="dashWeeklyDone">0</span><span style="font-size:12px;color:var(--text-dim)"> / <span id="dashWeeklyTotal">0</span>부서</span></div>
+                <div style="font-size:11px;color:#dc2626;margin-top:2px" id="dashWeeklyMissing"></div>
+              </div>
+              <div style="background:var(--bg-2);border-radius:10px;padding:12px">
+                <div style="font-size:11px;color:var(--text-dim)">이번 달 사고</div>
+                <div style="font-size:20px;font-weight:700;margin-top:4px"><span id="dashIncCount">0</span><span style="font-size:12px;color:var(--text-dim)">건</span></div>
+                <div style="font-size:11px;color:var(--text-dim);margin-top:2px" id="dashIncCost">비용 0원</div>
+              </div>
+            </div>
+            <div id="dashNotCheckedIn" style="display:none;background:rgba(220,38,38,0.10);border:1px solid rgba(220,38,38,0.30);border-radius:8px;padding:10px 14px;font-size:12px;color:#7f1d1d;line-height:1.6"></div>
+          </div>
+
+          <!-- 내 이번주 일정 -->
+          <div class="card" style="margin-bottom: 16px;">
+            <div class="card-header">
+              <div class="card-title">📅 내 이번주 일정</div>
+              <button class="btn btn-ghost btn-sm" onclick="navigate('schedule')">전체보기 →</button>
+            </div>
+            <div id="myTodayHighlight"></div>
+            <div class="my-week" id="myWeekHome"></div>
+          </div>
+
+          <div class="grid grid-2-1">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">📢 최근 공지</div>
+                <button class="btn btn-ghost btn-sm" onclick="navigate('notice')">전체보기 →</button>
+              </div>
+              <div id="homeNotices"></div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">📅 오늘 일정</div>
+              </div>
+              <div id="homeSchedule"></div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top: 16px;">
+            <div class="card-header">
+              <div class="card-title">✅ 결재 인박스</div>
+              <button class="btn btn-ghost btn-sm" onclick="navigate('approval')">전체보기 →</button>
+            </div>
+            <div id="homeApprovals"></div>
+          </div>
+        </section>
+
+        <!-- ===== 공지사항 ===== -->
+        <section class="view" id="view-notice">
+          <div class="page-header">
+            <div>
+              <div class="page-title">📢 공지사항</div>
+              <div class="page-desc">회사 공지와 알림을 확인하세요</div>
+            </div>
+            <button class="btn btn-primary btn-sm" id="noticeWriteBtn" onclick="openNoticeWrite()" style="display:none">+ 공지 작성</button>
+          </div>
+          <div class="filter-chips" id="noticeFilter">
+            <div class="chip active" data-cat="all">전체</div>
+            <div class="chip" data-cat="공지">일반</div>
+            <div class="chip" data-cat="배치">배치</div>
+            <div class="chip" data-cat="HR">HR</div>
+            <div class="chip" data-cat="복지">복지</div>
+            <div class="chip" data-cat="IT">IT</div>
+          </div>
+          <div id="noticeList"></div>
+        </section>
+
+        <!-- ===== 출퇴근 ===== -->
+        <section class="view" id="view-attendance">
+          <div class="page-header">
+            <div>
+              <div class="page-title">⏰ 출퇴근</div>
+              <div class="page-desc">출근/퇴근을 기록하고 근태를 관리하세요</div>
+            </div>
+            <span class="badge badge-orange" id="offlineQueueBadge" style="display:none"></span>
+          </div>
+
+          <div id="missingAttBanner" style="display:none;background:rgba(220,38,38,0.10);border:1px solid rgba(220,38,38,0.30);border-left:4px solid #dc2626;border-radius:8px;padding:12px 16px;margin-bottom:16px;font-size:13px;color:#7f1d1d;line-height:1.6">
+            ⚠️ <b>퇴근 기록이 누락된 날이 있습니다 (<span id="missingAttCount">0</span>건)</b><br>
+            인사팀 또는 관리자에게 퇴근 시각을 보정해달라고 요청해주세요.
+          </div>
+
+          <div class="checkin-card">
+            <div class="checkin-time" id="liveTime">00:00:00</div>
+            <div class="checkin-date" id="liveDate"></div>
+            <button class="checkin-btn" id="checkInBtn" onclick="checkIn()">✓ 출근하기</button>
+            <button class="checkin-btn gray" id="checkOutBtn" onclick="checkOut()" style="display:none;">⏻ 퇴근하기</button>
+            <div class="checkin-status">
+              <div>
+                <div class="checkin-stat-label">출근</div>
+                <div class="checkin-stat-value" id="atndCheckIn">--:--</div>
+              </div>
+              <div>
+                <div class="checkin-stat-label">퇴근</div>
+                <div class="checkin-stat-value" id="atndCheckOut">--:--</div>
+              </div>
+              <div>
+                <div class="checkin-stat-label">근무시간</div>
+                <div class="checkin-stat-value" id="atndWork">--</div>
+              </div>
+            </div>
+            <div class="atnd-prog" id="atndProg" style="display:none"><div class="atnd-prog-bar"><div class="atnd-prog-fill" id="atndProgFill"></div></div><div class="atnd-prog-t" id="atndProgT"></div></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">📊 주간 근태</div>
+              <div style="display:flex;align-items:center;gap:6px">
+                <button class="btn btn-ghost btn-sm" onclick="moveWeekAtnd(-1)" title="이전 주">◀</button>
+                <span class="badge badge-orange" id="weekAtndRange">이번 주</span>
+                <button class="btn btn-ghost btn-sm" onclick="moveWeekAtnd(1)" title="다음 주">▶</button>
+                <button class="btn btn-ghost btn-sm" id="weekAtndToday" onclick="resetWeekAtnd()" style="display:none;font-size:11px">오늘</button>
+              </div>
+            </div>
+            <table class="table m-cards">
+              <thead><tr><th>날짜</th><th>요일</th><th>출근</th><th>퇴근</th><th>근무시간</th><th>상태</th></tr></thead>
+              <tbody id="weekAtnd"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ===== 스케줄 ===== -->
+        <section class="view" id="view-schedule">
+          <div class="page-header">
+            <div>
+              <div class="page-title">📅 스케줄</div>
+              <div class="page-desc">전 직원 주간 배치와 일정을 확인하세요</div>
+            </div>
+            <button class="btn btn-primary btn-sm" id="schAddBtn" onclick="openModal('scheduleModal')" style="display:none">+ 일정 등록</button>
+          </div>
+
+          <div class="tabs" id="schTabs">
+            <div class="tab active" data-schtab="week">📊 주간 스케줄</div>
+            <div class="tab" data-schtab="month">🗓️ 월간 캘린더</div>
+          </div>
+
+          <!-- 주간 스케줄 -->
+          <div class="schtab" id="schtab-week">
+            <div id="permBanner"></div>
+            <div class="week-nav">
+              <button class="btn btn-secondary btn-sm" onclick="changeWeek(-1)">◀</button>
+              <div class="week-info">
+                <div class="week-label" id="weekLabel"></div>
+                <div class="week-range" id="weekRange">05/11 ~ 05/17</div>
+              </div>
+              <button class="btn btn-secondary btn-sm" onclick="changeWeek(1)">▶</button>
+              <button class="btn btn-ghost btn-sm" onclick="goThisWeek()">이번주</button>
+              <div style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap">
+                <button class="btn btn-secondary btn-sm" onclick="exportWeeklyCSV()" title="이번 주 스케줄을 CSV로 다운로드 (엑셀 호환)">📥 CSV 내보내기</button>
+                <button class="btn btn-secondary btn-sm" onclick="triggerCSVImport()" title="CSV로 일괄 가져오기 (관리자/HR 전용)">📤 CSV 가져오기</button>
+                <input type="file" id="csvFileInput" accept=".csv,.txt" style="display:none" onchange="importWeeklyCSV(event)">
+              </div>
+            </div>
+
+            <div class="legend">
+              <span class="legend-label">범례</span>
+              <span class="legend-chip office">사무실</span>
+              <span class="legend-chip off">D.O</span>
+              <span class="legend-chip field">현장</span>
+              <span class="legend-chip standby">현장대기</span>
+              <span class="legend-chip leave">휴가</span>
+            </div>
+
+            <div class="sch-table-wrap">
+              <table class="sch-table">
+                <thead><tr id="schHeader"></tr></thead>
+                <tbody id="schBody"></tbody>
+              </table>
+            </div>
+            <div style="margin-top:10px;font-size:11px;color:var(--text-faint);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+              <span>💾 모든 편집은 자동으로 영구 저장됩니다 · 새로고침·재접속해도 유지됩니다</span>
+              <button class="btn btn-ghost btn-sm" onclick="resetScheduleData()" style="font-size:11px;padding:4px 10px;color:var(--text-faint)">🔄 초기화</button>
+            </div>
+          </div>
+
+          <!-- 월간 캘린더 -->
+          <div class="schtab" id="schtab-month" style="display:none">
+            <div class="calendar">
+              <div class="calendar-head">
+                <button class="btn btn-secondary btn-sm" onclick="changeMonth(-1)">← 이전</button>
+                <div class="calendar-title" id="calTitle"></div>
+                <button class="btn btn-secondary btn-sm" onclick="changeMonth(1)">다음 →</button>
+              </div>
+              <div class="calendar-grid" id="calendarBody"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== 연차 ===== -->
+        <section class="view" id="view-leave">
+          <div class="page-header">
+            <div>
+              <div class="page-title">🏖️ 연차</div>
+              <div class="page-desc">휴가 잔여 현황과 신청 내역을 확인하세요</div>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="goLeaveRequest()">+ 휴가 신청</button>
+          </div>
+
+          <div class="grid grid-4" style="margin-bottom: 20px;">
+            <div class="kpi">
+              <div class="kpi-label" id="leaveKindLabel">잔여 연차</div>
+              <div class="kpi-value"><span id="leaveAnnualLeft">15</span><span style="font-size:14px;color:var(--text-dim)">/<span id="leaveAnnualTotal">15</span>일</span></div>
+              <div class="leave-progress"><div class="leave-progress-bar" id="leaveAnnualBar" style="width: 0%"></div></div>
+              <div class="kpi-sub" style="margin-top:8px"><span id="leaveAnnualUsed">0</span>일 사용</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">병가 사용</div>
+              <div class="kpi-value" id="leaveSickUsed">0<span style="font-size:14px;color:var(--text-dim)">일</span></div>
+              <div class="kpi-sub" style="margin-top:8px">올해 누적</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">경조사 사용</div>
+              <div class="kpi-value" id="leaveFamilyUsed">0<span style="font-size:14px;color:var(--text-dim)">일</span></div>
+              <div class="kpi-sub" style="margin-top:8px">올해 누적</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">특별휴가 사용</div>
+              <div class="kpi-value" id="leaveSpecialUsed">0<span style="font-size:14px;color:var(--text-dim)">일</span></div>
+              <div class="kpi-sub" style="margin-top:8px">연차 차감 없음</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">📋 휴가 신청 이력</div>
+              <span style="font-size:12px;color:var(--text-dim)">휴가 신청은 결재 메뉴에서 진행됩니다</span>
+            </div>
+            <table class="table m-cards">
+              <thead><tr><th>종류</th><th>기간</th><th>일수</th><th>사유</th><th>상태</th></tr></thead>
+              <tbody id="leaveList"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ===== 결재 ===== -->
+        <section class="view" id="view-approval">
+          <div class="page-header">
+            <div>
+              <div class="page-title">✅ 결재</div>
+              <div class="page-desc">기안을 작성하고 결재를 처리하세요</div>
+            </div>
+          </div>
+
+          <div class="tabs" id="approvalTabs">
+            <div class="tab active" data-tab="inbox"><span class="t-ic">📥 </span>결재 대기 <span class="badge badge-orange" id="inboxTabBadge" style="margin-left:4px">0</span></div>
+            <div class="tab" data-tab="myreq"><span class="t-ic">📝 </span><span class="t-full">내가 올린 결재</span><span class="t-short">내 결재</span></div>
+            <div class="tab" data-tab="done"><span class="t-ic">✓ </span>완료</div>
+            <div class="tab tab-new" data-tab="new">+ 새 기안</div>
+          </div>
+
+          <div id="tab-inbox" class="tabpanel">
+            <div id="inboxList"></div>
+          </div>
+
+          <div id="tab-myreq" class="tabpanel" style="display:none">
+            <div id="myReqList"></div>
+          </div>
+
+          <div id="tab-done" class="tabpanel" style="display:none">
+            <div id="doneFilters" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px">
+              <select id="doneFilterName" onchange="renderDoneList()" style="padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg-2);color:var(--text);font-size:13px">
+                <option value="">이름 · 전체</option>
+              </select>
+              <select id="doneFilterType" onchange="renderDoneList()" style="padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg-2);color:var(--text);font-size:13px">
+                <option value="">결재유형 · 전체</option>
+              </select>
+              <button class="btn btn-secondary btn-sm" onclick="downloadApprovalsByWorker()" style="margin-left:auto">📥 결재 다운로드</button>
+            </div>
+            <div id="doneList"></div>
+          </div>
+
+          <div id="tab-new" class="tabpanel" style="display:none">
+            <div class="card">
+              <div class="card-title" style="margin-bottom:16px">기안 양식 선택</div>
+              <div class="form-templates" id="templateList"></div>
+              <div id="approvalForm" style="display:none">
+                <hr style="border:none;border-top:1px solid var(--border);margin:16px 0">
+                <div class="card-title" id="formTitle" style="margin-bottom:16px"></div>
+                <div class="form-grid" id="formFields"></div>
+                <div style="margin-top:16px">
+                  <div class="card-title" style="font-size:13px;margin-bottom:10px">📎 첨부파일 (선택)</div>
+                  <div id="apvPendingFiles" style="margin-bottom:8px"></div>
+                  <input type="file" id="apvFileInput" multiple style="display:none" onchange="onApvFileSelect(event)">
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('apvFileInput').click()">📎 파일 추가</button>
+                  <span style="font-size:11px;color:var(--text-dim);margin-left:8px">영수증·견적서·계약서 등</span>
+                </div>
+                <div style="margin-top:16px">
+                  <div class="card-title" style="font-size:13px;margin-bottom:10px">📋 결재선</div>
+                  <div id="approvalLine" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px;background:var(--bg-2);border-radius:8px"></div>
+                </div>
+                <div style="margin-top:16px">
+                  <div class="card-title" style="font-size:13px;margin-bottom:10px">👥 참조 <span style="font-size:11px;color:var(--text-dim);font-weight:400">(결재 내용을 공유받는 직원)</span></div>
+                  <div id="approvalRefs" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px;background:var(--bg-2);border-radius:8px"></div>
+                </div>
+                <div style="margin-top:20px;display:flex;justify-content:flex-end;gap:8px">
+                  <button class="btn btn-secondary" onclick="cancelForm()">취소</button>
+                  <button class="btn btn-primary" onclick="submitApproval()">상신하기</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== 지출 내역 (개인 가계부) ===== -->
+        <section class="view" id="view-expense">
+          <div class="page-header">
+            <div>
+              <div class="page-title">💳 지출 내역</div>
+              <div class="page-desc">회사·개인 카드 내역을 등록하세요 · 정산 기간: 전월 26일 ~ 당월 25일 (25일 마감)</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <button id="expSettleBtn" class="btn" onclick="openSettleModal()" style="display:none;background:#059669;color:white">💰 일괄 정산하기</button>
+              <button class="btn btn-primary" onclick="openExpenseBulkAdd()">+ 새 항목 등록</button>
+            </div>
+          </div>
+
+          <!-- KPI 카드 -->
+          <div class="grid grid-3" style="margin-bottom: 20px;">
+            <div class="kpi">
+              <div class="kpi-label" id="expCompanyKpiLabel">회사 카드 사용 (이번 달)</div>
+              <div class="kpi-value" id="expCompanyTotal">0<span style="font-size:14px;color:var(--text-dim)">원</span></div>
+              <div class="kpi-sub" style="margin-top:8px"><span id="expCompanyCount">0</span>건</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label" id="expPersonalKpiLabel">개인 카드 사용 (이번 달)</div>
+              <div class="kpi-value" id="expPersonalTotal">0<span style="font-size:14px;color:var(--text-dim)">원</span></div>
+              <div class="kpi-sub" style="margin-top:8px"><span id="expPersonalCount">0</span>건</div>
+            </div>
+            <div class="kpi" id="expDeadlineCard">
+              <div class="kpi-label">정산 마감</div>
+              <div class="kpi-value" id="expDeadlineLabel">25일 마감</div>
+              <div class="kpi-sub" style="margin-top:8px" id="expDeadlineSub">남은 기간을 계산 중...</div>
+            </div>
+          </div>
+
+          <!-- 회계팀·ADMIN·HR 전용: 월별 엑셀 다운로드 -->
+          <div class="card" id="expExportCard" style="display:none;margin-bottom:20px">
+            <div class="card-header">
+              <div class="card-title">📥 회계 엑셀 다운로드</div>
+              <span style="font-size:11px;color:var(--text-dim)">회계팀 · ADMIN · HR 전용</span>
+            </div>
+            <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap">
+              <div class="field" style="min-width:140px;margin:0">
+                <label style="font-size:12px">정산 기간</label>
+                <input type="month" id="expExportPeriod" onchange="this.dataset.touched='1';updateExpExportHint()">
+                <div id="expExportPeriodHint" style="font-size:11px;color:var(--text-dim);margin-top:4px"></div>
+              </div>
+              <div class="field" style="min-width:180px;margin:0">
+                <label style="font-size:12px">직원</label>
+                <select id="expExportUser"><option value="">(전체 직원)</option></select>
+              </div>
+              <div class="field" style="min-width:120px;margin:0">
+                <label style="font-size:12px">카드 종류</label>
+                <select id="expExportCardType">
+                  <option value="all">전체</option>
+                  <option value="company">회사 카드</option>
+                  <option value="personal">개인 카드</option>
+                </select>
+              </div>
+              <button class="btn btn-primary" onclick="exportExpenseExcel()">📦 ZIP 다운로드 (엑셀+영수증)</button>
+              <button class="btn btn-secondary" onclick="exportExpenseExcelSimple()">📊 단순 표</button>
+            </div>
+            <div style="font-size:12px;color:var(--text-dim);margin-top:10px;line-height:1.6">
+              · <b>ZIP 다운로드</b>: 지출결의서 엑셀 + 영수증 사진을 압축파일로 — 회계 결재용<br>
+              · <b>단순 표</b>: 모든 항목을 한 시트에 통합 — 데이터 분석·집계용
+            </div>
+          </div>
+
+          <!-- 항목 목록 -->
+          <div class="card">
+            <div class="card-header" style="flex-wrap:wrap;gap:10px">
+              <div style="display:flex;align-items:center;gap:8px">
+                <button class="btn btn-ghost btn-sm" onclick="shiftExpPeriod(-1)" title="이전 정산 기간" style="padding:4px 10px">◀</button>
+                <div>
+                  <div class="card-title" id="expPeriodTitle">📋 정산 내역</div>
+                  <div id="expPeriodRange" style="font-size:12px;color:var(--text-dim);margin-top:2px"></div>
+                </div>
+                <button class="btn btn-ghost btn-sm" id="expPeriodNext" onclick="shiftExpPeriod(1)" title="다음 정산 기간" style="padding:4px 10px">▶</button>
+                <button class="btn btn-ghost btn-sm" id="expPeriodCurBtn" onclick="goExpCurrentPeriod()" style="display:none;font-size:12px">이번 기간</button>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <button class="chip active" data-exp-tab="all" onclick="filterExpense('all')">전체</button>
+                <button class="chip" data-exp-tab="company" onclick="filterExpense('company')">회사 카드</button>
+                <button class="chip" data-exp-tab="personal" onclick="filterExpense('personal')">개인 카드</button>
+                <div id="expScopeWrap" style="display:none;margin-left:12px;padding-left:12px;border-left:1px solid var(--border);gap:6px">
+                  <button class="chip active" data-exp-scope="me" onclick="setExpScope('me')">내 항목</button>
+                  <button class="chip" data-exp-scope="dept" onclick="setExpScope('dept')">회사 전체</button>
+                </div>
+              </div>
+            </div>
+            <div id="expPendingBanner" style="display:none;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;padding:10px 14px;border-radius:8px;background:rgba(245,130,42,0.10);border:1px solid rgba(245,130,42,0.35);font-size:13px"></div>
+            <table class="table m-cards">
+              <thead><tr><th>일자</th><th id="expColAuthor" style="display:none">작성자</th><th>카드</th><th>구분</th><th>적요</th><th class="num">금액</th><th>비고</th><th>영수증</th><th></th><th style="text-align:center">정산</th></tr></thead>
+              <tbody id="expenseBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ===== 사고 기록부 ===== -->
+        <section class="view" id="view-incidents">
+          <div class="page-header">
+            <div>
+              <div class="page-title">🚨 사고 기록부</div>
+              <div class="page-desc">현장에서 발생한 사고를 기록하고 관리합니다</div>
+            </div>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-secondary" id="incExcelBtn" onclick="exportIncidentsExcel()">📥 엑셀</button>
+              <button class="btn btn-primary" onclick="openIncidentAdd()">+ 사고 등록</button>
+            </div>
+          </div>
+
+          <!-- KPI -->
+          <div class="grid grid-3" style="margin-bottom:20px">
+            <div class="kpi">
+              <div class="kpi-label">기간 내 사고 건수</div>
+              <div class="kpi-value" id="incTotalCount">0<span style="font-size:14px;color:var(--text-dim)">건</span></div>
+              <div class="kpi-sub" style="margin-top:8px" id="incCatSummary">-</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">기간 내 발생 비용</div>
+              <div class="kpi-value" id="incTotalCost">0<span style="font-size:14px;color:var(--text-dim)">원</span></div>
+              <div class="kpi-sub" style="margin-top:8px">필터 적용 합계</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">최다 발생 구분</div>
+              <div class="kpi-value" id="incTopCat" style="font-size:22px">-</div>
+              <div class="kpi-sub" style="margin-top:8px" id="incTopCatCount">-</div>
+            </div>
+          </div>
+
+          <!-- 통계 (월별 추이 + 업장별) -->
+          <div class="card" style="margin-bottom:20px">
+            <div class="card-header">
+              <div class="card-title">📈 통계</div>
+              <span style="font-size:11px;color:var(--text-dim)">필터 적용 기준</span>
+            </div>
+            <div class="grid grid-2" style="gap:14px">
+              <div>
+                <div style="font-size:12px;font-weight:600;color:var(--text-dim);margin-bottom:8px">월별 발생 추이</div>
+                <div id="incMonthlyChart" style="display:flex;align-items:flex-end;gap:6px;height:136px;padding:4px 0"></div>
+              </div>
+              <div>
+                <div style="font-size:12px;font-weight:600;color:var(--text-dim);margin-bottom:8px">업장별 발생 비용</div>
+                <div id="incWorksiteStats" style="font-size:12px;line-height:2"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 필터 + 목록 -->
+          <div class="card">
+            <div class="card-header" style="flex-wrap:wrap;gap:10px">
+              <div class="card-title">📋 사고 내역</div>
+              <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap">
+                <div class="field" style="margin:0;min-width:130px">
+                  <label style="font-size:11px">시작일</label>
+                  <input type="date" id="incFilterFrom" onchange="loadIncidents()">
+                </div>
+                <div class="field" style="margin:0;min-width:130px">
+                  <label style="font-size:11px">종료일</label>
+                  <input type="date" id="incFilterTo" onchange="loadIncidents()">
+                </div>
+                <div class="field" style="margin:0;min-width:110px">
+                  <label style="font-size:11px">구분</label>
+                  <select id="incFilterCat" onchange="loadIncidents()">
+                    <option value="">전체</option>
+                    <option value="세탁">세탁</option>
+                    <option value="화상">화상</option>
+                    <option value="베임">베임</option>
+                    <option value="골절">골절</option>
+                    <option value="도난">도난</option>
+                    <option value="기타">기타</option>
+                  </select>
+                </div>
+                <button class="btn btn-secondary btn-sm" onclick="clearIncidentFilters()" style="margin-bottom:1px">🔄 전체 보기</button>
+              </div>
+            </div>
+            <div style="overflow-x:auto">
+              <table class="table" style="min-width:900px">
+                <thead><tr><th>일시</th><th>구분</th><th>업장</th><th>담당자</th><th>근무자</th><th>사고 내용</th><th>조치</th><th>결과</th><th class="num">비용</th><th>첨부</th><th></th></tr></thead>
+                <tbody id="incidentsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== 주간 업무 ===== -->
+        <section class="view" id="view-weekly">
+          <div class="page-header">
+            <div>
+              <div class="page-title">📋 주간 업무</div>
+              <div class="page-desc">부서별 주간 업무 보고를 매주 등록·열람합니다</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div style="display:flex;align-items:center;gap:6px">
+                <button class="btn btn-ghost btn-sm" onclick="moveWeeklyWeek(-1)" title="이전 주">◀</button>
+                <div id="weeklyRangeLabel" style="font-size:14px;font-weight:600">이번 주</div>
+                <button class="btn btn-ghost btn-sm" onclick="moveWeeklyWeek(1)" title="다음 주">▶</button>
+                <button class="btn btn-ghost btn-sm" id="weeklyTodayBtn" onclick="resetWeeklyWeek()" style="display:none;font-size:11px">이번 주</button>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center">
+                <span id="weeklyStatusSummary" style="font-size:12px;color:var(--text-dim)"></span>
+                <button class="btn btn-secondary btn-sm" id="weeklyZipBtn" onclick="downloadAllWeeklyReports()" style="display:none">📥 전체 다운로드 (ZIP)</button>
+              </div>
+            </div>
+            <div id="weeklyGrid" class="grid grid-3" style="gap:14px"></div>
+          </div>
+        </section>
+
+        <!-- ===== 자료실 ===== -->
+        <section class="view" id="view-files">
+          <div class="page-header">
+            <div>
+              <div class="page-title">📁 자료실</div>
+              <div class="page-desc">사내 양식과 문서 템플릿을 관리하세요</div>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="openFileUpload()">+ 파일 업로드</button>
+          </div>
+
+          <div class="folder-tabs" id="folderTabs"></div>
+
+          <div class="card" style="padding: 8px;">
+            <div id="fileList"></div>
+          </div>
+        </section>
+
+        <!-- ===== 직원 디렉토리 ===== -->
+        <section class="view" id="view-directory">
+          <div class="page-header">
+            <div>
+              <div class="page-title">👥 직원 디렉토리</div>
+              <div class="page-desc" id="directoryHeaderDesc">부서별 보기</div>
+            </div>
+            <div class="topbar-search" style="display:flex;width:auto">
+              <span>🔍</span>
+              <input id="empSearch" placeholder="이름·부서 검색" oninput="renderDirectory()" style="width:160px">
+            </div>
+          </div>
+          <div id="directoryBody"></div>
+        </section>
+
+        <!-- ===== 마이페이지 ===== -->
+        <!-- ===== v2.0 메신저 (내용은 js/27-messenger.js · 28-ai.js 가 그림) ===== -->
+        <section class="view" id="view-chat"></section>
+
+        <section class="view" id="view-mypage">
+          <div class="page-header">
+            <div>
+              <div class="page-title">👤 마이페이지</div>
+              <div class="page-desc">내 정보와 알림을 관리하세요</div>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="logout()">🚪 로그아웃</button>
+          </div>
+
+          <!-- 내 이번 달 요약 대시보드 -->
+          <div class="grid grid-4" style="margin-bottom:16px">
+            <div class="kpi">
+              <div class="kpi-icon">📅</div>
+              <div class="kpi-label" id="myDashMonthLabel">이번 달 근무</div>
+              <div class="kpi-value"><span id="myDashWorkDays">0</span><span style="font-size:14px;color:var(--text-dim)">일</span></div>
+              <div class="kpi-sub" id="myDashWorkHours">총 0h</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-icon">⏰</div>
+              <div class="kpi-label">이번 달 지각</div>
+              <div class="kpi-value"><span id="myDashLate">0</span><span style="font-size:14px;color:var(--text-dim)">회</span></div>
+              <div class="kpi-sub" id="myDashAvgHours">평균 0h/일</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-icon">🏖️</div>
+              <div class="kpi-label">잔여 연차</div>
+              <div class="kpi-value"><span id="myDashLeaveLeft">0</span><span style="font-size:14px;color:var(--text-dim)">일</span></div>
+              <div class="kpi-sub" id="myDashLeaveUsed">0일 사용</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-icon">📋</div>
+              <div class="kpi-label">진행 중 결재</div>
+              <div class="kpi-value"><span id="myDashPendingApv">0</span><span style="font-size:14px;color:var(--text-dim)">건</span></div>
+              <div class="kpi-sub">내가 올린 결재</div>
+            </div>
+          </div>
+
+          <!-- 내 최근 활동 (연차 내역 + 결재 진행) -->
+          <div class="grid grid-2" style="margin-bottom:16px;gap:16px">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">🏖️ 내 연차 사용 내역</div>
+                <button class="btn btn-ghost btn-sm" onclick="navigate('leave')">전체보기 →</button>
+              </div>
+              <div id="myDashLeaveList" style="font-size:13px"></div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">📋 내 결재 진행 현황</div>
+                <button class="btn btn-ghost btn-sm" onclick="navigate('approval')">전체보기 →</button>
+              </div>
+              <div id="myDashApvList" style="font-size:13px"></div>
+            </div>
+          </div>
+
+          <div class="grid grid-2" style="gap:16px">
+            <div class="card">
+              <div class="card-title" style="margin-bottom:18px">내 정보</div>
+              <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px">
+                <div class="avatar lg" id="myAvatar">김</div>
+                <div>
+                  <div style="font-size:18px;font-weight:700" id="myName">—</div>
+                  <div style="font-size:13px;color:var(--text-dim)" id="myDept">경영진 · 대표이사</div>
+                  <div style="font-size:12px;color:var(--text-faint);margin-top:2px" id="myId">—</div>
+                </div>
+              </div>
+              <table class="table">
+                <tr><td style="color:var(--text-dim);width:30%">이메일</td><td id="myEmail">—</td></tr>
+                <tr><td style="color:var(--text-dim)">전화</td><td id="myPhone">—</td></tr>
+                <tr><td style="color:var(--text-dim)">생년월일</td><td id="myBirth">—</td></tr>
+                <tr><td style="color:var(--text-dim)">입사일</td><td id="myHireDate">—</td></tr>
+                <tr><td style="color:var(--text-dim)">근무 형태</td><td id="myWorkType">사무직</td></tr>
+              </table>
+            </div>
+
+            <div class="card">
+              <div class="card-title" style="margin-bottom:16px">설정 &amp; 계정</div>
+
+              <div style="font-size:13px;font-weight:600;color:var(--text-dim);margin-bottom:10px">🎨 화면 분위기</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap" id="themeChips">
+                <div class="chip" data-fx-opt="fancy" onclick="setFx('fancy')">✨ 화려하게</div>
+                <div class="chip" data-fx-opt="calm" onclick="setFx('calm')">🍃 은은하게</div>
+              </div>
+              <div style="font-size:13px;font-weight:600;color:var(--text-dim);margin:14px 0 10px">🌓 화면 색</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap" id="colorChips">
+                <div class="chip" data-color-opt="light" onclick="setColor('light')">☀️ 화이트</div>
+                <div class="chip" data-color-opt="dark" onclick="setColor('dark')">🌙 다크</div>
+              </div>
+              <div style="font-size:12px;color:var(--text-faint);margin-top:10px;line-height:1.6">화려하게: 계절마다 바뀌는 캐릭터 그림과 축하 효과 · 은은하게: 깔끔한 기본 화면<br>계절은 회사에서 정한 기간에 맞춰 자동으로 바뀝니다. 선택은 이 기기에 저장됩니다.</div>
+
+              <div style="height:1px;background:var(--border);margin:18px 0"></div>
+
+              <div style="font-size:13px;font-weight:600;color:var(--text-dim);margin-bottom:10px">🔔 푸시 알림</div>
+              <button class="btn btn-secondary btn-sm" id="pushToggleBtn" onclick="togglePush()">🔔 푸시 알림 켜기</button>
+              <button class="btn btn-ghost btn-sm" id="pushTestBtn" onclick="sendTestPush()" style="margin-left:6px">🧪 테스트 알림</button>
+              <div id="pushStatus" style="font-size:12px;color:var(--text-faint);margin-top:8px">꺼짐</div>
+              <button class="btn btn-secondary btn-sm" id="chatPushBtn" onclick="toggleChatPush()" style="margin-top:10px">💬 메신저 알림 켜짐</button>
+              <div style="font-size:12px;color:var(--text-faint);margin-top:8px">메신저에 새 메시지가 오면 알림을 받습니다. 라운지·부서·그룹 대화는 밤 9시~아침 7시에 보내지 않아요 (1:1·전체공지·@멘션은 보내요). 대화방마다 알림을 끌 수도 있어요.</div>
+
+              <div style="height:1px;background:var(--border);margin:18px 0"></div>
+
+              <div style="font-size:13px;font-weight:600;color:var(--text-dim);margin-bottom:12px">🔐 계정 관리</div>
+              <div style="display:flex;flex-direction:column;gap:8px">
+                <button class="btn btn-secondary btn-sm" onclick="openPasswordModal()">🔒 비밀번호 변경</button>
+                <button class="btn btn-secondary btn-sm" onclick="openProfileEdit()">✏️ 정보 수정</button>
+                <button class="btn btn-secondary btn-sm" onclick="logout()" style="color:#dc2626;border-color:#fecaca">🚪 로그아웃</button>
+              </div>
+
+              <div style="height:1px;background:var(--border);margin:18px 0"></div>
+              <div style="font-size:13px;font-weight:600;color:var(--text-dim);margin-bottom:8px">💻 이 기기 설정</div>
+              <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:13px">
+                <input type="checkbox" id="trustedDeviceChk" onchange="toggleTrustedDevice(this.checked)" style="width:16px;height:16px;margin-top:2px">
+                <span>이 기기는 <b>사무실 고정 PC</b>입니다<br>
+                <span style="font-size:11px;color:var(--text-faint)">체크하면 이 기기에서는 위치 확인 없이 바로 출근됩니다. (PC는 GPS가 부정확해 근무지 밖으로 잡히는 문제 해결)</span></span>
+              </label>
+
+              <div style="height:1px;background:var(--border);margin:18px 0"></div>
+              <div style="font-size:13px;font-weight:600;color:var(--text-dim);margin-bottom:12px">📱 앱 설치</div>
+              <div style="font-size:12px;color:var(--text-faint);margin-bottom:10px">홈 화면에 추가하면 앱처럼 전체화면으로 쓰고, 푸시 알림도 잘 받을 수 있어요.</div>
+              <button class="btn btn-secondary btn-sm" onclick="showInstallGuide()">📲 설치 방법 보기</button>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- ===== 관리자 ===== -->
+        <section class="view" id="view-admin">
+          <div class="page-header">
+            <div>
+              <div class="page-title">⚙️ 관리자 패널</div>
+              <div class="page-desc">시스템 운영과 통계를 관리하세요</div>
+            </div>
+            <span class="badge badge-orange">HR · ADMIN 전용</span>
+          </div>
+          <div id="adminOnlyZone">
+          <div class="grid grid-4" style="margin-bottom:20px">
+            <div class="kpi"><div class="kpi-icon">👥</div><div class="kpi-label">전체 직원</div><div class="kpi-value" id="adminKpiTotalEmp">0</div><div class="kpi-sub" id="adminKpiTotalEmpSub">활성 0명</div></div>
+            <div class="kpi"><div class="kpi-icon">⏰</div><div class="kpi-label">오늘 출근율</div><div class="kpi-value" id="adminKpiAttRate">—</div><div class="kpi-sub" id="adminKpiAttSub">집계 대기</div></div>
+            <div class="kpi"><div class="kpi-icon">📋</div><div class="kpi-label">미처리 결재</div><div class="kpi-value" id="adminKpiInbox">0</div><div class="kpi-sub">처리 필요</div></div>
+            <div class="kpi"><div class="kpi-icon">🏖️</div><div class="kpi-label">이번 달 휴가</div><div class="kpi-value" id="adminKpiMonthLeave">0<span style="font-size:14px;color:var(--text-dim)">일</span></div><div class="kpi-sub" id="adminKpiMonthLeaveSub">0명 사용</div></div>
+          </div>
+          <div class="grid grid-2">
+            <div class="card">
+              <div class="card-title" style="margin-bottom:14px">🔧 빠른 작업</div>
+              <div style="display:flex;flex-direction:column;gap:8px">
+                <button class="btn btn-secondary" onclick="openAdminSection('attendanceStatsCard')">📈 출퇴근 통계</button>
+                <button class="btn btn-secondary" onclick="openAdminSection('attendanceMgmtCard')">📋 직원별 근태 상세 관리</button>
+                <button class="btn btn-secondary" id="quickRoleBtn" onclick="openAdminSection('rolemgmtCard')">🔑 직원 권한 관리</button>
+                <button class="btn btn-secondary" onclick="openAdminSection('worksiteCard')">📍 근무지 관리</button>
+                <button class="btn btn-secondary" onclick="openAdminSection('empMgmtCard')">👥 직원 정보 관리</button>
+                <button class="btn btn-secondary" onclick="openAdminSection('leaveGrantCard')">📅 연차 일괄 부여</button>
+                <button class="btn btn-secondary" onclick="openAdminSection('folderPermCard')">📁 폴더 권한 관리</button>
+                <button class="btn btn-secondary" id="quickBroadcastBtn" onclick="openAdminSection('broadcastCard')">📢 전체 알림 보내기</button>
+                <button class="btn btn-secondary" id="quickReminderBtn" onclick="openAdminSection('reminderCard')">🔔 정기 알림 설정</button>
+                <button class="btn btn-secondary" onclick="openReportDownloadMenu()">📊 리포트 다운로드</button>
+                <button class="btn btn-secondary" onclick="downloadFullBackup()">💾 전체 백업 다운로드</button>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-title" style="margin-bottom:14px">📊 부서별 현황 <span style="font-size:11px;color:var(--text-faint);font-weight:500">· 오늘 기준</span></div>
+              <table class="table">
+                <thead><tr><th>부서</th><th>인원</th><th>오늘 출근</th><th>휴가</th></tr></thead>
+                <tbody id="deptStatusBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 출퇴근 통계 (부서별 근무 요약 통합) -->
+          <details class="admin-section" id="attendanceStatsCard" open>
+            <summary><span>📈 출퇴근 통계</span><span class="sec-arrow">▼</span></summary>
+            <div class="admin-section-body">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+                <button class="btn btn-secondary btn-sm" onclick="changeStatsMonth(-1)">◀</button>
+                <div id="statsMonthLabel" style="font-weight:700;font-size:14px;min-width:110px;text-align:center"></div>
+                <button class="btn btn-secondary btn-sm" onclick="changeStatsMonth(1)">▶</button>
+                <button class="btn btn-ghost btn-sm" onclick="goStatsThisMonth()" style="font-size:11px">이번달</button>
+                <span style="flex:1"></span>
+                <button class="btn btn-secondary btn-sm" onclick="exportStatsCSV()">📥 CSV 내보내기</button>
+              </div>
+              <div style="font-size:11px;color:var(--text-dim);margin-bottom:10px;line-height:1.5">
+                💡 지각은 [직원별 근태 상세 관리]에서 체크한 횟수의 합계입니다
+              </div>
+              <div style="overflow-x:auto">
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th>이름</th><th>부서</th>
+                      <th class="num">근무일</th>
+                      <th class="num">지각</th>
+                      <th class="num">휴가</th>
+                      <th class="num">총 근무시간</th>
+                      <th class="num">평균 근무시간</th>
+                    </tr>
+                  </thead>
+                  <tbody id="attendanceStatsBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </details>
+
+          <!-- 2. 직원별 근태 상세 관리 -->
+          <details class="admin-section" id="attendanceMgmtCard">
+            <summary><span>📋 직원별 근태 상세 관리</span><span class="sec-arrow">▼</span></summary>
+            <div class="admin-section-body">
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:16px">
+                <button class="btn btn-secondary btn-sm" onclick="exportAttendanceCSV()">📥 CSV 내보내기</button>
+                <button class="btn btn-secondary btn-sm" onclick="resetAttendanceData()">🔄 이번달 초기화</button>
+              </div>
+
+              <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:18px">
+                <div style="flex:1;min-width:220px">
+                  <label style="font-size:11px;color:var(--text-dim);font-weight:600">직원 선택</label>
+                  <select id="attEmpSelect" onchange="renderAttendance()" style="width:100%;padding:9px 12px;background:var(--bg-2);border:1px solid var(--border);border-radius:8px;color:var(--text);margin-top:4px;font-size:13px"></select>
+                </div>
+                <div style="min-width:240px">
+                  <label style="font-size:11px;color:var(--text-dim);font-weight:600">월 선택</label>
+                  <div style="display:flex;align-items:center;gap:6px;margin-top:4px">
+                    <button class="btn btn-secondary btn-sm" onclick="changeAttMonth(-1)">◀</button>
+                    <div id="attMonthLabel" style="font-weight:700;font-size:14px;min-width:110px;text-align:center"></div>
+                    <button class="btn btn-secondary btn-sm" onclick="changeAttMonth(1)">▶</button>
+                    <button class="btn btn-ghost btn-sm" onclick="goAttThisMonth()" style="font-size:11px">이번달</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid grid-4" style="margin-bottom:16px;gap:10px">
+                <div style="background:var(--bg-2);padding:10px 14px;border-radius:8px">
+                  <div style="font-size:11px;color:var(--text-dim)">근무일</div>
+                  <div style="font-size:18px;font-weight:700" id="attStatWork">0일</div>
+                </div>
+                <div style="background:var(--bg-2);padding:10px 14px;border-radius:8px">
+                  <div style="font-size:11px;color:var(--text-dim)">총 근무시간</div>
+                  <div style="font-size:18px;font-weight:700" id="attStatHours">0시간</div>
+                </div>
+                <div style="background:var(--bg-2);padding:10px 14px;border-radius:8px">
+                  <div style="font-size:11px;color:var(--text-dim)">휴가</div>
+                  <div style="font-size:18px;font-weight:700" id="attStatLeave">0일</div>
+                </div>
+                <div style="background:var(--bg-2);padding:10px 14px;border-radius:8px">
+                  <div style="font-size:11px;color:var(--text-dim)">공휴일·휴일·휴무(D.O)</div>
+                  <div style="font-size:18px;font-weight:700" id="attStatHoliday">0일</div>
+                </div>
+              </div>
+
+              <div style="overflow-x:auto;border:1px solid var(--border);border-radius:8px">
+                <table class="att-table" id="attTable">
+                  <thead>
+                    <tr>
+                      <th>이름</th><th>날짜</th><th>요일</th><th>휴일</th>
+                      <th>구분</th><th>출근시간</th><th>퇴근시간</th>
+                      <th>근무시간</th><th>근무시간(분)</th><th>지각</th><th>체크</th>
+                    </tr>
+                  </thead>
+                  <tbody id="attTableBody"></tbody>
+                </table>
+              </div>
+
+              <div style="margin-top:10px;font-size:11px;color:var(--text-faint);text-align:right">
+                💾 변경 사항은 자동 저장 · CSV로 내보내면 엑셀에서 바로 열림
+              </div>
+            </div>
+          </details>
+
+          <!-- 3. 직원 권한 관리 (대표이사 전용) -->
+          <details class="admin-section" id="rolemgmtCard" style="display:none">
+            <summary><span>🔑 직원 권한 관리 <span class="badge badge-orange" style="margin-left:6px">대표이사 전용</span></span><span class="sec-arrow">▼</span></summary>
+            <div class="admin-section-body">
+              <div style="font-size:12px;color:var(--text-dim);margin-bottom:14px;line-height:1.6">
+                직원의 시스템 권한을 변경합니다. 변경은 즉시 적용되며 해당 직원은 다음 로그인 시 반영됩니다.<br>
+                · <b>관리자</b>: 모든 권한 · <b>인사</b>: 인사·공지·근태 관리 · <b>팀장</b>: 부서 스케줄 관리 · <b>일반</b>: 기본 권한
+              </div>
+              <table class="table">
+                <thead><tr><th>이름</th><th>부서</th><th>직급</th><th>현재 권한</th><th>권한 변경</th></tr></thead>
+                <tbody id="roleMgmtBody"></tbody>
+              </table>
+            </div>
+          </details>
+
+          <details class="admin-section" id="worksiteCard" style="display:none">
+            <summary><span>📍 근무지 관리 <span class="badge badge-blue" style="margin-left:6px">GPS 출근</span></span><span class="sec-arrow">▼</span></summary>
+            <div class="admin-section-body">
+              <div style="font-size:12px;color:var(--text-dim);margin-bottom:12px;line-height:1.6">
+                GPS 기반 출근을 위한 근무지를 등록합니다. 직원은 등록된 근무지 중 <b>하나라도 반경 이내</b>에 있을 때 출근할 수 있습니다.<br>
+                💡 근무지가 하나도 없으면 GPS 체크 없이 자유롭게 출근 가능합니다.
+              </div>
+              <div style="margin-bottom:12px">
+                <button class="btn btn-primary btn-sm" onclick="openWorksiteAdd()">+ 근무지 추가</button>
+              </div>
+              <table class="table">
+                <thead><tr><th>이름</th><th>주소</th><th>좌표</th><th class="num">반경</th><th></th></tr></thead>
+                <tbody id="worksiteList"></tbody>
+              </table>
+            </div>
+          </details>
+
+          <details class="admin-section" id="empMgmtCard" style="display:none">
+            <summary><span>👥 직원 정보 관리 <span class="badge badge-gray" style="margin-left:6px">ADMIN · HR</span></span><span class="sec-arrow">▼</span></summary>
+            <div class="admin-section-body">
+              <div style="font-size:12px;color:var(--text-dim);margin-bottom:12px;line-height:1.6">
+                직원의 부서·직급·입사일·근무형태·연차일수·연락처 등을 수정합니다. 비활성화하면 로그인은 유지되지만 명단에서 사라집니다.<br>
+                💡 신규 직원 추가는 별도 가입 도구가 필요합니다 (관리자에게 문의).
+              </div>
+              <table class="table">
+                <thead><tr><th>사번</th><th>이름</th><th>부서</th><th>직급</th><th class="num">연차</th><th class="num">잔여연차</th><th>입사일</th><th></th></tr></thead>
+                <tbody id="empMgmtBody"></tbody>
+              </table>
+            </div>
+          </details>
+
+          <details class="admin-section" id="leaveGrantCard" style="display:none">
+            <summary><span>📅 연차 일괄 부여 <span class="badge badge-gray" style="margin-left:6px">ADMIN · HR</span></span><span class="sec-arrow">▼</span></summary>
+            <div class="admin-section-body">
+              <div style="font-size:12px;color:var(--text-dim);margin-bottom:12px;line-height:1.7">
+                <b>규정</b> · 1년 이상 3년 미만 15일 · 3년 이상부터 2년마다 1일 추가 · 최대 25일<br>
+                <b>기준</b> · 그해 1월 1일 현재 근속연수 · 1월 1일에 1년 미만이면 1주년부터 15일 (그 전까지는 월차)
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+                <button class="btn btn-secondary btn-sm" onclick="shiftLeaveGrantYear(-1)">◀</button>
+                <div id="leaveGrantYearLabel" style="font-weight:700;font-size:14px;min-width:80px;text-align:center"></div>
+                <button class="btn btn-secondary btn-sm" onclick="shiftLeaveGrantYear(1)">▶</button>
+                <span id="leaveGrantStatus" style="font-size:12px;color:var(--text-dim)"></span>
+              </div>
+              <div style="overflow-x:auto">
+                <table class="table" style="min-width:0">
+                  <thead><tr><th style="width:32px"><input type="checkbox" id="leaveGrantAll" onchange="toggleLeaveGrantAll(this.checked)"></th><th>직원 · 입사일 · 근속(1/1)</th><th class="num">현재</th><th class="num">규정</th></tr></thead>
+                  <tbody id="leaveGrantBody"></tbody>
+                </table>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap">
+                <button class="btn btn-primary" id="leaveGrantApplyBtn" onclick="applyLeaveGrant()">선택한 직원 적용</button>
+                <span id="leaveGrantHint" style="font-size:12px;color:var(--text-dim);line-height:1.5"></span>
+              </div>
+            </div>
+          </details>
+
+          <details class="admin-section" id="folderPermCard" style="display:none">
+            <summary><span>📁 폴더 권한 관리 <span class="badge badge-gray" style="margin-left:6px">ADMIN · HR</span></span><span class="sec-arrow">▼</span></summary>
+            <div class="admin-section-body">
+              <div style="font-size:12px;color:var(--text-dim);margin-bottom:12px;line-height:1.6">
+                각 폴더의 접근 권한을 설정합니다. 기본값은 "전체 직원"이며, 제한할 경우 ADMIN·HR은 항상 모든 폴더에 접근할 수 있습니다.
+              </div>
+              <table class="table">
+                <thead><tr><th>폴더</th><th>공개 범위</th><th>허용 대상</th><th></th></tr></thead>
+                <tbody id="folderPermBody"></tbody>
+              </table>
+            </div>
+          </details>
+
+          <details class="admin-section" id="holidayCard" style="display:none">
+            <summary><span>🎌 공휴일 관리 <span class="badge badge-gray" style="margin-left:6px">ADMIN · HR</span></span><span class="sec-arrow">▼</span></summary>
+            <div class="admin-section-body">
+              <div style="font-size:12px;color:var(--text-dim);margin-bottom:12px;line-height:1.6">
+                월간 스케줄 캘린더에 표시되는 공휴일을 관리합니다. 한국 법정 공휴일은 마이그레이션으로 자동 등록되며, 임시공휴일·회사 휴일 등을 추가할 수 있습니다.
+              </div>
+              <div style="margin-bottom:12px">
+                <button class="btn btn-primary btn-sm" onclick="openHolidayAdd()">+ 공휴일 추가</button>
+              </div>
+              <table class="table">
+                <thead><tr><th>날짜</th><th>이름</th><th>유형</th><th></th></tr></thead>
+                <tbody id="holidayList"></tbody>
+              </table>
+            </div>
+          </details>
+
+          <details class="admin-section" id="seasonCard" style="display:none">
+            <summary><span>🎨 계절 테마 <span class="badge badge-gray" style="margin-left:6px">ADMIN · HR</span></span><span class="sec-arrow">▼</span></summary>
+            <div class="admin-section-body">
+              <div style="font-size:12px;color:var(--text-dim);margin-bottom:12px;line-height:1.6">
+                홈 화면의 계절 그림·효과가 바뀌는 날짜를 정합니다. 각 계절은 시작일부터 다음 계절 시작 전날까지입니다. 직원은 계절을 고를 수 없고, 화면 분위기(화려하게·은은하게)만 고를 수 있어요.
+              </div>
+              <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;margin-bottom:12px;cursor:pointer">
+                <input type="checkbox" id="seasonEnabled" onchange="updateSeasonPreview()"> 계절 그림·효과 사용
+              </label>
+              <div id="seasonRows" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px"></div>
+              <div id="seasonPreview" style="font-size:12px;color:var(--text-dim);margin-bottom:12px"></div>
+              <button class="btn btn-primary btn-sm" onclick="saveSeasonConfig()">저장</button>
+            </div>
+          </details>
+
+          <details class="admin-section" id="broadcastCard" style="display:none">
+            <summary><span>📢 전체 알림 보내기 <span class="badge badge-gray" style="margin-left:6px">ADMIN · HR</span></span><span class="sec-arrow">▼</span></summary>
+            <div class="admin-section-body">
+              <div style="font-size:12px;color:var(--text-dim);margin-bottom:14px;line-height:1.6">
+                직원들에게 앱 알림과 <b>푸시 알림</b>을 함께 보냅니다. 푸시를 켜둔 직원은 앱을 닫아둬도 폰으로 알림을 받습니다.
+              </div>
+              <div class="grid grid-2" style="gap:0 16px">
+                <div class="field">
+                  <label>받는 사람</label>
+                  <select id="bcTarget" onchange="updateBroadcastCount()">
+                    <option value="all">전체 직원</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>알림 클릭 시 이동할 화면</label>
+                  <select id="bcLink">
+                    <option value="">이동 없음</option>
+                    <option value="notice">공지사항</option>
+                    <option value="schedule">스케줄</option>
+                    <option value="attendance">출퇴근</option>
+                    <option value="approval">결재</option>
+                    <option value="chat">메신저</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field">
+                <label>제목</label>
+                <input type="text" id="bcTitle" maxlength="50" placeholder="예) 이번 주말 배치 안내">
+              </div>
+              <div class="field">
+                <label>내용</label>
+                <textarea id="bcMessage" rows="3" maxlength="200" placeholder="알림에 표시될 내용을 입력하세요"></textarea>
+              </div>
+              <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+                <button class="btn btn-primary" id="bcSendBtn" onclick="sendBroadcast()">📢 알림 보내기</button>
+                <span id="bcCount" style="font-size:12px;color:var(--text-dim)">받는 사람 0명</span>
+              </div>
+            </div>
+          </details>
+
+          </div><!-- /adminOnlyZone -->
+
+          <details class="admin-section" id="popupCard" style="display:none">
+            <summary><span>💬 로그인 팝업 공지 <span class="badge badge-gray" style="margin-left:6px">팀장 이상</span></span><span class="sec-arrow">▼</span></summary>
+            <div class="admin-section-body">
+              <div style="font-size:12px;color:var(--text-dim);margin-bottom:14px;line-height:1.6">
+                직원이 로그인할 때 뜨는 공지·이벤트·안내 팝업입니다. 대상·기간을 정해 발송하세요.<br>
+                <span style="color:var(--text-faint)">※ 최초 1회 <b>login_popup_setup.sql</b> 실행 필요.</span>
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="openPopupEditor()" style="margin-bottom:14px">➕ 새 팝업 만들기</button>
+              <div id="popupList"></div>
+            </div>
+          </details>
+
+          <div id="adminOnlyZone2">
+          <details class="admin-section" id="reminderCard" style="display:none">
+            <summary><span>🔔 정기 알림 설정 <span class="badge badge-gray" style="margin-left:6px">ADMIN · HR</span></span><span class="sec-arrow">▼</span></summary>
+            <div class="admin-section-body">
+              <div style="font-size:12px;color:var(--text-dim);margin-bottom:14px;line-height:1.6">
+                정해진 요일·시각에 자동으로 알림(푸시 포함)을 보냅니다. 켜고/끄고 시간만 바꾸면 되고, 커스텀 반복 알림도 추가할 수 있어요.<br>
+                <span style="color:var(--text-faint)">※ 서버가 매시간 점검하여 조건에 맞을 때 발송합니다. 최초 1회 <b>reminder_admin_setup.sql</b> 실행 필요.</span>
+              </div>
+              <div id="reminderList"></div>
+              <button class="btn btn-secondary btn-sm" onclick="addCustomReminder()" style="margin-top:12px">➕ 커스텀 반복 알림 추가</button>
+            </div>
+          </details>
+
+          <details class="admin-section" id="auditCard" style="display:none">
+            <summary><span>📜 감사 로그 <span class="badge badge-gray" style="margin-left:6px">ADMIN · HR</span></span><span class="sec-arrow">▼</span></summary>
+            <div class="admin-section-body">
+              <div style="font-size:12px;color:var(--text-dim);margin-bottom:12px;line-height:1.6">
+                결재 승인/반려, 권한 변경, 직원 정보·연차 수정 등 민감한 변경 이력입니다. (누가·언제·무엇을)<br>
+                <span style="color:var(--text-faint)">※ 최초 1회 <b>audit_log_setup.sql</b> 실행 필요.</span>
+              </div>
+              <div style="display:flex;gap:8px;margin-bottom:12px">
+                <select id="auditFilterAction" onchange="renderAuditLog()" style="padding:7px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg-2);color:var(--text);font-size:13px">
+                  <option value="">전체 유형</option>
+                  <option value="approval_approve">결재 승인</option>
+                  <option value="approval_reject">결재 반려</option>
+                  <option value="role_change">권한 변경</option>
+                  <option value="employee_edit">직원 정보 수정</option>
+                  <option value="employee_deactivate">직원 비활성화</option>
+                  <option value="expense_settle">지출 정산</option>
+                </select>
+                <button class="btn btn-secondary btn-sm" onclick="loadAuditLog()">🔄 새로고침</button>
+              </div>
+              <div id="auditList"></div>
+            </div>
+          </details>
+
+          <details class="admin-section" id="errorCard" style="display:none">
+            <summary><span>🐞 에러 리포트 <span class="badge badge-gray" style="margin-left:6px">ADMIN · HR</span></span><span class="sec-arrow">▼</span></summary>
+            <div class="admin-section-body">
+              <div style="font-size:12px;color:var(--text-dim);margin-bottom:12px;line-height:1.6">
+                직원 기기에서 발생한 오류가 자동 수집됩니다. 문제를 먼저 발견하는 데 도움이 돼요.<br>
+                <span style="color:var(--text-faint)">※ 최초 1회 <b>error_reports_setup.sql</b> 실행 필요.</span>
+              </div>
+              <div style="display:flex;gap:8px;margin-bottom:12px">
+                <button class="btn btn-secondary btn-sm" onclick="loadErrorReports()">🔄 새로고침</button>
+                <span id="errorCount" style="font-size:12px;color:var(--text-dim);align-self:center"></span>
+              </div>
+              <div id="errorList"></div>
+            </div>
+          </details>
+          </div><!-- /adminOnlyZone2 -->
+        </section>
+
+      </main>
+
+    </div>
+  </div>
+</div>
+
+<!-- 휴가 신청 모달 -->
+
+<!-- 일정 등록 모달 -->
+<div class="modal-backdrop" id="scheduleModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">📅 일정 등록</div>
+      <button class="modal-close" onclick="closeModal('scheduleModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="field full"><label>제목</label><input id="schTitle" placeholder="예: OKR 미팅"></div>
+        <div class="field"><label>날짜</label><input type="date" id="schDate"></div>
+        <div class="field">
+          <label>분류</label>
+          <select id="schType">
+            <option value="meeting">회의</option>
+            <option value="event">이벤트</option>
+            <option value="accounting">회계</option>
+            <option value="sales">영업</option>
+            <option value="etc">기타</option>
+          </select>
+        </div>
+        <div class="field full"><label>설명</label><textarea id="schDesc" rows="2" placeholder="일정 설명"></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('scheduleModal')">취소</button>
+      <button class="btn btn-primary" onclick="submitSchedule()">등록</button>
+    </div>
+  </div>
+</div>
+
+<!-- 주간 스케줄 셀 편집 모달 -->
+<div class="modal-backdrop" id="schEditModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">✏️ 주간 스케줄 편집</div>
+      <button class="modal-close" onclick="closeModal('schEditModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="margin-bottom:16px;padding:12px;background:var(--bg-2);border-radius:8px;font-size:13px">
+        <div style="font-weight:700" id="schEditEmp">직원명</div>
+        <div style="color:var(--text-dim);margin-top:4px;font-size:12px" id="schEditDate">날짜</div>
+      </div>
+      <div class="field">
+        <label>구분</label>
+        <select id="schEditType" onchange="updateDetailField()">
+          <option value="office">🟦 사무실</option>
+          <option value="field">🟥 현장</option>
+          <option value="off">🟨 D.O (대체 휴무)</option>
+          <option value="standby">🟪 현장대기</option>
+        </select>
+      </div>
+      <div class="field">
+        <label id="schEditDetailLabel">출근 시간</label>
+        <input id="schEditDetail" placeholder="예: 09시">
+      </div>
+      <div style="font-size:11px;color:var(--text-faint);margin-top:8px" id="schEditHint">
+        💡 사무실 근무 시작 시간을 입력하세요
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-danger btn-sm" id="schEditDelete" onclick="clearSchedule()" style="margin-right:auto">🗑️ 삭제</button>
+      <button class="btn btn-secondary" onclick="closeModal('schEditModal')">취소</button>
+      <button class="btn btn-primary" onclick="saveSchedule()">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 일주일 일괄 편집 모달 -->
+<div class="modal-backdrop" id="bulkEditModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title">📅 일주일 일괄 편집</div>
+        <div id="bulkEmpName" style="font-size:12px;color:var(--text-dim);margin-top:3px"></div>
+        <div id="bulkWeekInfo" style="font-size:12px;color:var(--text-faint)"></div>
+      </div>
+      <button class="modal-close" onclick="closeModal('bulkEditModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="bulkDaysList" style="display:flex;flex-direction:column;gap:8px"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-danger btn-sm" onclick="clearBulkSchedule()" style="margin-right:auto">🗑️ 전체 비우기</button>
+      <button class="btn btn-secondary" onclick="closeModal('bulkEditModal')">취소</button>
+      <button class="btn btn-primary" onclick="saveBulkSchedule()">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 일정 상세 모달 -->
+<div class="modal-backdrop" id="scheduleDetailModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="schDetailTitle">일정</div>
+      <button class="modal-close" onclick="closeModal('scheduleDetailModal')">✕</button>
+    </div>
+    <div class="modal-body" id="schDetailBody"></div>
+    <div class="modal-footer" id="schDetailFooter"></div>
+  </div>
+</div>
+
+<!-- 공지 상세 모달 -->
+<div class="modal-backdrop" id="noticeModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="ntcModalTitle">공지 제목</div>
+      <button class="modal-close" onclick="closeModal('noticeModal')">✕</button>
+    </div>
+    <div class="modal-body" id="ntcModalBody"></div>
+    <div class="modal-footer" id="ntcModalFooter" style="display:none">
+      <button class="btn btn-secondary" onclick="editCurrentNotice()">✏️ 수정</button>
+      <button class="btn btn-secondary" onclick="deleteCurrentNotice()" style="color:#dc2626;border-color:#fecaca">🗑️ 삭제</button>
+    </div>
+  </div>
+</div>
+
+<!-- 결재 상세 모달 -->
+<div class="modal-backdrop" id="approvalDetailModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="apvModalTitle">결재 상세</div>
+      <button class="modal-close" onclick="closeModal('approvalDetailModal')">✕</button>
+    </div>
+    <div class="modal-body" id="apvModalBody"></div>
+    <div class="modal-footer" id="apvModalFooter"></div>
+  </div>
+</div>
+
+<!-- 공지 작성 모달 -->
+<div class="modal-backdrop" id="noticeWriteModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="ntcWriteModalTitle">📢 공지 작성</div>
+      <button class="modal-close" onclick="closeModal('noticeWriteModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="field full">
+          <label>제목</label>
+          <input id="ntcTitle" placeholder="예: 6월 워크샵 안내">
+        </div>
+        <div class="field">
+          <label>카테고리</label>
+          <select id="ntcCat">
+            <option value="공지">일반 공지</option>
+            <option value="배치">배치</option>
+            <option value="HR">HR</option>
+            <option value="복지">복지</option>
+            <option value="IT">IT</option>
+          </select>
+        </div>
+        <div class="field" style="display:flex;align-items:flex-end">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;padding-bottom:11px">
+            <input type="checkbox" id="ntcImportant" style="width:16px;height:16px;accent-color:var(--accent)">
+            <span style="font-size:13px">📌 중요 공지로 표시</span>
+          </label>
+        </div>
+        <div class="field full">
+          <label>내용</label>
+          <textarea id="ntcBody" rows="6" placeholder="공지 내용을 입력하세요"></textarea>
+        </div>
+        <div class="field full">
+          <label>첨부파일 (선택)</label>
+          <div id="ntcPendingFiles" style="margin-bottom:8px"></div>
+          <input type="file" id="ntcFileInput" multiple style="display:none" onchange="onNtcFileSelect(event)">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('ntcFileInput').click()">📎 파일 추가</button>
+          <span style="font-size:11px;color:var(--text-dim);margin-left:8px">여러 개 첨부 가능 · 한 파일 50MB 이내 권장</span>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('noticeWriteModal')">취소</button>
+      <button class="btn btn-primary" id="ntcSubmitBtn" onclick="submitNotice()">게시하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 파일 업로드 모달 -->
+<!-- 지출 항목 다중 등록 모달 -->
+<div class="modal-backdrop" id="expBulkModal">
+  <div class="modal" style="max-width:820px;width:95%">
+    <div class="modal-header">
+      <div class="modal-title">💳 지출 항목 등록 (다중 가능)</div>
+      <button class="modal-close" onclick="closeModal('expBulkModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="font-size:12px;color:var(--text-dim);margin-bottom:10px;line-height:1.6">
+        한 번에 여러 건을 등록할 수 있습니다. 각 항목마다 영수증을 첨부하거나 사유를 입력해주세요.
+      </div>
+      <div id="expBulkRowsArea" style="max-height:55vh;overflow-y:auto;padding:2px"></div>
+      <button class="btn btn-secondary" onclick="addExpBulkRow()" style="margin-top:12px;width:100%;border:2px dashed var(--border);background:transparent">+ 항목 추가</button>
+    </div>
+    <div class="modal-footer">
+      <span id="expBulkSummary" style="margin-right:auto;font-size:13px;color:var(--text-dim);font-weight:600">0건 · 0원</span>
+      <button class="btn btn-secondary" onclick="closeModal('expBulkModal')">취소</button>
+      <button class="btn btn-primary" onclick="submitExpBulk()">💾 전체 저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 지출 항목 추가/수정 모달 (단건 - 수정용으로만 사용) -->
+<div class="modal-backdrop" id="expenseModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="expModalTitle">💳 지출 항목 등록</div>
+      <button class="modal-close" onclick="closeModal('expenseModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="field">
+          <label>사용일자 <span style="color:#dc2626">*</span></label>
+          <input type="date" id="expDate">
+        </div>
+        <div class="field">
+          <label>카드 종류 <span style="color:#dc2626">*</span></label>
+          <select id="expCardType">
+            <option value="company">회사 카드</option>
+            <option value="personal">개인 카드</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>구분</label>
+          <select id="expCategory">
+            <option value="식대">식대</option>
+            <option value="교통">교통</option>
+            <option value="비품">비품</option>
+            <option value="회의비">회의비</option>
+            <option value="접대비">접대비</option>
+            <option value="통신">통신</option>
+            <option value="기타">기타</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>금액 <span style="color:#dc2626">*</span></label>
+          <input type="number" id="expAmount" placeholder="예: 25000" min="0">
+        </div>
+        <div class="field full">
+          <label>적요 <span style="color:#dc2626">*</span></label>
+          <input id="expDescription" placeholder="예: 우아한형제들 점심">
+        </div>
+        <div class="field full">
+          <label>비고 (선택)</label>
+          <input id="expNote" placeholder="예: 회의용, 야근 식대">
+        </div>
+        <div class="field full">
+          <label>📷 영수증 사진 <span style="color:#dc2626">*</span></label>
+          <input type="file" id="expReceiptFile" accept="image/*" onchange="onExpReceiptChange()">
+          <div id="expReceiptPreview" style="margin-top:8px"></div>
+          <div style="margin-top:8px">
+            <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer">
+              <input type="checkbox" id="expNoReceipt" onchange="toggleNoReceipt()">
+              영수증이 없습니다 (사유 입력)
+            </label>
+          </div>
+          <textarea id="expReceiptReason" rows="2" placeholder="영수증 없음 사유를 입력해주세요" style="margin-top:6px;display:none"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('expenseModal')">취소</button>
+      <button class="btn btn-primary" onclick="submitExpense()">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 리포트 다운로드 선택 모달 -->
+<div class="modal-backdrop" id="reportMenuModal">
+  <div class="modal" style="max-width:440px">
+    <div class="modal-header">
+      <div class="modal-title">📊 리포트 다운로드</div>
+      <button class="modal-close" onclick="closeModal('reportMenuModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <button class="btn btn-secondary" style="justify-content:flex-start;padding:14px" onclick="closeModal('reportMenuModal');downloadLeaveLedger()">
+          <div style="text-align:left">
+            <div style="font-weight:700">📋 연차관리대장</div>
+            <div style="font-size:11px;color:var(--text-dim);margin-top:2px">연간 달력형 · 직원별 발생/사용/잔여</div>
+          </div>
+        </button>
+        <button class="btn btn-secondary" style="justify-content:flex-start;padding:14px" onclick="closeModal('reportMenuModal');downloadMonthlyAttReport()">
+          <div style="text-align:left">
+            <div style="font-weight:700">📆 월간 근태 리포트</div>
+            <div style="font-size:11px;color:var(--text-dim);margin-top:2px">월별 근무일·근무시간·지각·휴가·누락 요약</div>
+          </div>
+        </button>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('reportMenuModal')">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 사고 등록/수정 모달 -->
+<div class="modal-backdrop" id="incidentModal">
+  <div class="modal" style="max-width:640px">
+    <div class="modal-header">
+      <div class="modal-title" id="incModalTitle">🚨 사고 등록</div>
+      <button class="modal-close" onclick="closeModal('incidentModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="field">
+          <label>사고 일자 <span style="color:#dc2626">*</span></label>
+          <input type="date" id="incDate">
+        </div>
+        <div class="field">
+          <label>시간 (선택)</label>
+          <input type="time" lang="en-GB" step="60" id="incTime">
+        </div>
+        <div class="field">
+          <label>구분 <span style="color:#dc2626">*</span></label>
+          <select id="incCategory">
+            <option value="세탁">세탁</option>
+            <option value="화상">화상</option>
+            <option value="베임">베임</option>
+            <option value="골절">골절</option>
+            <option value="도난">도난</option>
+            <option value="기타">기타</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>업장</label>
+          <input id="incWorksite" placeholder="예: 노블발렌티 삼성점">
+        </div>
+        <div class="field">
+          <label>담당자</label>
+          <input id="incManager" placeholder="담당자 이름">
+        </div>
+        <div class="field">
+          <label>근무자 (사고 당사자)</label>
+          <input id="incWorker" placeholder="근무자 이름">
+        </div>
+        <div class="field full">
+          <label>사고 내용 <span style="color:#dc2626">*</span></label>
+          <textarea id="incDesc" rows="2" placeholder="간단 요약"></textarea>
+        </div>
+        <div class="field full">
+          <label>조치</label>
+          <textarea id="incAction" rows="2" placeholder="간단 요약"></textarea>
+        </div>
+        <div class="field full">
+          <label>결과</label>
+          <textarea id="incResult" rows="2" placeholder="간단 요약"></textarea>
+        </div>
+        <div class="field">
+          <label>발생 비용 (원)</label>
+          <input type="number" id="incCost" min="0" placeholder="0">
+        </div>
+        <div class="field full">
+          <label>📎 첨부파일 (경위서 등, 여러 개 가능)</label>
+          <input type="file" id="incFiles" multiple onchange="onIncFilesChange()">
+          <div id="incFilesInfo" style="font-size:12px;color:var(--text-dim);margin-top:6px;line-height:1.6"></div>
+          <div id="incExistingFiles" style="font-size:12px;margin-top:6px;line-height:1.8"></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('incidentModal')">취소</button>
+      <button class="btn btn-primary" onclick="submitIncident()">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 주간 업무 업로드 모달 -->
+<div class="modal-backdrop" id="weeklyUploadModal">
+  <div class="modal" style="max-width:520px">
+    <div class="modal-header">
+      <div class="modal-title">📋 주간 업무 등록</div>
+      <button class="modal-close" onclick="closeModal('weeklyUploadModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="background:var(--bg-2);padding:12px;border-radius:8px;margin-bottom:14px;font-size:13px;line-height:1.7">
+        <div>주차: <b id="weeklyUploadWeek">-</b></div>
+        <div>부서: <b id="weeklyUploadDept">-</b></div>
+      </div>
+      <div class="form-grid">
+        <div class="field full">
+          <label>엑셀 파일 선택 <span style="color:#dc2626">*</span> <span style="font-size:11px;color:var(--text-dim)">(여러 개 선택 가능)</span></label>
+          <input type="file" id="weeklyFile" accept=".xlsx,.xls,.xlsm,.csv,.pdf,.zip" multiple onchange="onWeeklyFileChange()">
+          <div id="weeklyFileInfo" style="font-size:12px;color:var(--text-dim);margin-top:6px;line-height:1.6"></div>
+        </div>
+      </div>
+      <div style="background:rgba(217,119,6,0.12);border-left:4px solid #f59e0b;padding:10px 14px;border-radius:0 6px 6px 0;margin-top:14px;font-size:12px;color:#78350f;line-height:1.6">
+        ℹ️ 여러 파일을 한 번에 선택하여 업로드 가능합니다.<br>
+        같은 파일명이 이미 등록되어 있어도 추가로 등록됩니다 (중복 제거 X). 필요시 [삭제]로 정리해주세요.
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('weeklyUploadModal')">취소</button>
+      <button class="btn btn-primary" onclick="submitWeeklyReport()">업로드</button>
+    </div>
+  </div>
+</div>
+
+<!-- 비밀번호 초기화 결과 모달 -->
+<div class="modal-backdrop" id="pwdResetResultModal">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-header">
+      <div class="modal-title">🔑 비밀번호 초기화 완료</div>
+      <button class="modal-close" onclick="closeModal('pwdResetResultModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.30);border-radius:8px;padding:14px;margin-bottom:14px;line-height:1.7">
+        <div style="font-size:13px;color:var(--success)">대상 직원</div>
+        <div style="font-size:16px;font-weight:700;color:var(--success)" id="pwdResetEmp">-</div>
+      </div>
+      <div style="background:rgba(217,119,6,0.12);border:1px solid rgba(217,119,6,0.35);border-radius:8px;padding:14px;margin-bottom:14px">
+        <div style="font-size:13px;color:#854d0e;margin-bottom:6px">임시 비밀번호</div>
+        <div style="font-size:22px;font-weight:700;color:#854d0e;font-family:monospace;letter-spacing:2px" id="pwdResetTemp">-</div>
+      </div>
+      <div style="background:rgba(220,38,38,0.10);border-left:4px solid #dc2626;padding:10px 14px;border-radius:0 6px 6px 0;font-size:12px;color:#7f1d1d;line-height:1.6">
+        ⚠️ 이 비밀번호는 한 번만 표시됩니다. 안전한 방법으로 직원에게 직접 전달해주세요.<br>
+        직원에게 로그인 후 마이페이지에서 본인 비밀번호로 변경하도록 안내해주세요.
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="copyResetPwd()">📋 복사</button>
+      <button class="btn btn-primary" onclick="closeModal('pwdResetResultModal')">확인</button>
+    </div>
+  </div>
+</div>
+
+<!-- 지출결재 엑셀 다운로드 모달 -->
+<!-- 로그인 팝업 편집 모달 -->
+<div class="modal-backdrop" id="popupEditModal">
+  <div class="modal" style="max-width:520px">
+    <div class="modal-header">
+      <div class="modal-title">💬 로그인 팝업</div>
+      <button class="modal-close" onclick="closeModal('popupEditModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="popupEditId">
+      <div class="field">
+        <label>종류</label>
+        <select id="popupKind">
+          <option value="notice">📢 공지</option>
+          <option value="event">🎉 이벤트</option>
+          <option value="info">ℹ️ 안내</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>제목</label>
+        <input type="text" id="popupTitle" maxlength="60" placeholder="예) 8월 워크샵 안내">
+      </div>
+      <div class="field">
+        <label>내용</label>
+        <textarea id="popupBody" rows="5" maxlength="1000" placeholder="팝업에 표시할 내용을 입력하세요"></textarea>
+      </div>
+      <div class="field">
+        <label>대상</label>
+        <select id="popupTargetType" onchange="onPopupTargetChange()">
+          <option value="all">전 직원</option>
+          <option value="dept">특정 부서</option>
+          <option value="users">특정 인원</option>
+        </select>
+      </div>
+      <div class="field" id="popupDeptWrap" style="display:none">
+        <label>부서 선택 (복수 가능)</label>
+        <div id="popupDeptList" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+      </div>
+      <div class="field" id="popupUsersWrap" style="display:none">
+        <label>인원 선택 (복수 가능)</label>
+        <input type="text" id="popupUserSearch" placeholder="이름 검색" oninput="renderPopupUserPicker()" style="margin-bottom:8px">
+        <div id="popupUserList" style="max-height:180px;overflow-y:auto;border:1px solid var(--border);border-radius:8px;padding:8px"></div>
+      </div>
+      <div style="display:flex;gap:10px">
+        <div class="field" style="flex:1">
+          <label>시작일</label>
+          <input type="date" id="popupStart">
+        </div>
+        <div class="field" style="flex:1">
+          <label>노출 기간</label>
+          <select id="popupDuration">
+            <option value="1">1일</option>
+            <option value="2">2일</option>
+            <option value="3">3일</option>
+            <option value="5">5일</option>
+            <option value="7">7일 (최대)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;padding:14px 20px;border-top:1px solid var(--border)">
+      <button class="btn btn-secondary" onclick="closeModal('popupEditModal')" style="flex:1">취소</button>
+      <button class="btn btn-ghost" onclick="previewPopup()" style="flex:1">👁 미리보기</button>
+      <button class="btn btn-primary" onclick="savePopup()" style="flex:1">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 월말 정산 확인 모달 -->
+<div class="modal-backdrop" id="settleModal">
+  <div class="modal" style="max-width:560px">
+    <div class="modal-header">
+      <div class="modal-title">💰 월말 정산하기</div>
+      <button class="modal-close" onclick="closeModal('settleModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="settleSummary" style="background:var(--bg-2);padding:14px;border-radius:8px;margin-bottom:14px;font-size:13px;line-height:1.8"></div>
+
+      <div id="settleApprovalArea" style="display:none;margin-top:16px">
+        <div class="card-title" style="font-size:13px;margin-bottom:10px">📋 개인 카드 결재선 지정 <span style="color:#dc2626">*</span></div>
+        <div id="settleApprovalLine" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px;background:var(--bg-2);border-radius:8px;min-height:54px"></div>
+      </div>
+
+      <div style="background:rgba(217,119,6,0.12);border-left:4px solid #f59e0b;padding:10px 14px;border-radius:0 6px 6px 0;margin-top:16px;font-size:12px;color:#78350f;line-height:1.6">
+        ⚠️ 정산 후에는 항목을 수정·삭제할 수 없습니다.<br>
+        · 회사 카드 항목 → 보고용으로 마감 처리<br>
+        · 개인 카드 항목 → 위에 지정한 결재선으로 지출결의서 자동 상신
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('settleModal')">취소</button>
+      <button class="btn btn-primary" onclick="doSettle()" style="background:#059669">정산 진행</button>
+    </div>
+  </div>
+</div>
+
+<!-- 영수증 없음 사유 보기 모달 -->
+<div class="modal-backdrop" id="expReasonModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">⚠ 영수증 없음 사유</div>
+      <button class="modal-close" onclick="closeModal('expReasonModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="expReasonBody" style="white-space:pre-wrap;font-size:14px;line-height:1.6;padding:8px 0;color:var(--text)"></div>
+      <div id="expReasonMeta" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);font-size:12px;color:var(--text-dim)"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 영수증 보기 모달 -->
+<div class="modal-backdrop" id="expReceiptViewModal">
+  <div class="modal" style="max-width:720px">
+    <div class="modal-header">
+      <div class="modal-title">📷 영수증</div>
+      <button class="modal-close" onclick="closeModal('expReceiptViewModal')">✕</button>
+    </div>
+    <div class="modal-body" style="text-align:center" id="expReceiptViewBody"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="filePasswordModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">🔒 비밀번호 입력</div>
+      <button class="modal-close" onclick="closeModal('filePasswordModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="font-size:14px;margin-bottom:12px" id="filePwdPrompt">이 파일은 비밀번호로 보호되어 있습니다</div>
+      <input type="password" id="fileDownloadPwd" placeholder="비밀번호" autocomplete="off" style="width:100%" onkeydown="if(event.key==='Enter')confirmFilePassword()">
+      <div id="filePwdErr" style="font-size:12px;color:var(--danger);margin-top:8px;display:none">비밀번호가 일치하지 않습니다</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('filePasswordModal')">취소</button>
+      <button class="btn btn-primary" onclick="confirmFilePassword()">다운로드</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="fileUploadModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">📁 파일 업로드</div>
+      <button class="modal-close" onclick="closeModal('fileUploadModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="field full">
+          <label>파일 선택</label>
+          <input type="file" id="fileInput" onchange="handleFileSelect(event)">
+        </div>
+        <div class="field full">
+          <label>파일명</label>
+          <input id="fileName" placeholder="예: 2026년 상반기 인사평가.docx">
+        </div>
+        <div class="field">
+          <label>폴더</label>
+          <select id="fileFolder"></select>
+        </div>
+        <div class="field">
+          <label>파일 크기</label>
+          <input id="fileSize" placeholder="자동 입력" readonly>
+        </div>
+        <div class="field full">
+          <label>설명 (선택)</label>
+          <textarea id="fileDesc" rows="2" placeholder="파일에 대한 간단한 설명"></textarea>
+        </div>
+        <div class="field full">
+          <label>🔒 다운로드 비밀번호 (선택)</label>
+          <input type="password" id="filePassword" placeholder="비워두면 모든 직원이 다운로드 가능" autocomplete="new-password">
+          <div style="font-size:11px;color:var(--text-dim);margin-top:4px">비밀번호 설정 시 다운로드할 때 비밀번호 입력이 필요합니다 · 분실 시 복구 불가</div>
+        </div>
+      </div>
+      <div style="margin-top:12px;padding:10px 12px;background:rgba(249,115,22,0.08);border:1px solid rgba(249,115,22,0.3);border-radius:6px;font-size:11px;color:var(--text-dim);line-height:1.6">
+        💡 파일은 회사 보안 저장소에 업로드되며, 로그인한 직원만 다운로드할 수 있습니다
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('fileUploadModal')">취소</button>
+      <button class="btn btn-primary" onclick="submitFile()">업로드</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="fileDetailModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="fdModalTitle">파일 상세</div>
+      <button class="modal-close" onclick="closeModal('fileDetailModal')">✕</button>
+    </div>
+    <div class="modal-body" id="fdModalBody"></div>
+    <div class="modal-footer" id="fdModalFooter"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="notificationModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">🔔 알림</div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <button class="btn btn-secondary btn-sm" onclick="markAllNotificationsRead()" style="font-size:12px;padding:5px 10px">✓ 모두 읽음</button>
+        <button class="modal-close" onclick="closeModal('notificationModal')">✕</button>
+      </div>
+    </div>
+    <div class="modal-body" id="notifModalBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="markAllNotificationsRead()">모두 읽음</button>
+      <button class="btn btn-primary" onclick="closeModal('notificationModal')">닫기</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="passwordModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">🔒 비밀번호 변경</div>
+      <button class="modal-close" onclick="closeModal('passwordModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="margin-bottom:12px">
+        <label style="display:block;font-size:12px;color:var(--text-dim);margin-bottom:5px">새 비밀번호</label>
+        <input type="password" id="pwNew" placeholder="6자 이상 입력" style="width:100%">
+      </div>
+      <div style="margin-bottom:8px">
+        <label style="display:block;font-size:12px;color:var(--text-dim);margin-bottom:5px">새 비밀번호 확인</label>
+        <input type="password" id="pwConfirm" placeholder="다시 입력" style="width:100%">
+      </div>
+      <div style="font-size:11px;color:var(--text-dim);line-height:1.6">변경 후 다음 로그인부터 새 비밀번호가 적용됩니다</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('passwordModal')">취소</button>
+      <button class="btn btn-primary" onclick="changePassword()">변경</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="profileEditModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">✏️ 정보 수정</div>
+      <button class="modal-close" onclick="closeModal('profileEditModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:18px">
+        <div class="avatar lg" id="peAvatarPreview" style="width:84px;height:84px;font-size:30px"></div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-secondary btn-sm" onclick="document.getElementById('peAvatarFile').click()">📷 사진 선택</button>
+          <button class="btn btn-secondary btn-sm" onclick="clearProfileAvatar()">사진 삭제</button>
+        </div>
+        <input type="file" id="peAvatarFile" accept="image/*" style="display:none" onchange="onAvatarFileSelected(event)">
+      </div>
+      <div style="margin-bottom:12px">
+        <label style="display:block;font-size:12px;color:var(--text-dim);margin-bottom:5px">이메일</label>
+        <input type="email" id="peEmail" placeholder="example@email.com" style="width:100%">
+      </div>
+      <div style="margin-bottom:12px">
+        <label style="display:block;font-size:12px;color:var(--text-dim);margin-bottom:5px">휴대전화</label>
+        <input type="text" id="pePhone" placeholder="010-0000-0000" style="width:100%">
+      </div>
+      <div style="margin-bottom:8px">
+        <label style="display:block;font-size:12px;color:var(--text-dim);margin-bottom:5px">생년월일</label>
+        <input type="date" id="peBirth" style="width:100%">
+      </div>
+      <div style="font-size:11px;color:var(--text-dim);line-height:1.6">이름·부서·직급 변경은 인사팀에 문의해주세요</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('profileEditModal')">취소</button>
+      <button class="btn btn-primary" onclick="saveProfile()">저장</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="worksiteModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="worksiteModalTitle">📍 근무지 등록</div>
+      <button class="modal-close" onclick="closeModal('worksiteModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="margin-bottom:12px">
+        <label style="display:block;font-size:12px;color:var(--text-dim);margin-bottom:5px">근무지 이름 <span style="color:var(--danger)">*</span></label>
+        <input type="text" id="wsName" placeholder="예: 본사, 강남웨딩홀" style="width:100%">
+      </div>
+      <div style="margin-bottom:8px">
+        <label style="display:block;font-size:12px;color:var(--text-dim);margin-bottom:5px">주소 <span style="color:var(--danger)">*</span></label>
+        <div style="display:flex;gap:6px">
+          <input type="text" id="wsAddress" placeholder="주소 검색 버튼을 눌러주세요" readonly style="flex:1;background:var(--bg-2);cursor:pointer" onclick="openAddressSearch()">
+          <button class="btn btn-primary btn-sm" onclick="openAddressSearch()" style="white-space:nowrap">🔍 주소 검색</button>
+        </div>
+      </div>
+      <div id="wsCoordsDisplay" style="font-size:12px;color:var(--text-dim);margin-bottom:12px;padding:8px 10px;background:var(--bg-2);border-radius:6px;min-height:32px;display:flex;align-items:center">주소를 검색하면 좌표가 자동 입력됩니다</div>
+      <button class="btn btn-secondary btn-sm" onclick="useCurrentLocation()" style="width:100%;margin-bottom:14px">📍 또는 현재 위치 좌표 사용</button>
+      <div style="margin-bottom:8px">
+        <label style="display:block;font-size:12px;color:var(--text-dim);margin-bottom:5px">허용 반경 (미터)</label>
+        <input type="number" id="wsRadius" value="100" min="20" max="2000" style="width:100%">
+        <div style="font-size:11px;color:var(--text-dim);margin-top:6px;line-height:1.5">💡 본사 같은 고정 건물은 100m, 결혼식장 등 넓은 시설은 150~200m 권장</div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('worksiteModal')">취소</button>
+      <button class="btn btn-primary" onclick="saveWorksite()">저장</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="folderPermModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">📁 폴더 권한 편집</div>
+      <button class="modal-close" onclick="closeModal('folderPermModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="background:var(--bg-2);padding:8px 12px;border-radius:6px;margin-bottom:14px;font-size:13px">
+        폴더: <b id="fpFolderName">-</b>
+      </div>
+      <div style="margin-bottom:12px">
+        <label style="display:block;font-size:12px;color:var(--text-dim);margin-bottom:6px">공개 범위</label>
+        <select id="fpVisibility" style="width:100%" onchange="onFpVisibilityChange()">
+          <option value="all">전체 직원</option>
+          <option value="dept">특정 부서만</option>
+          <option value="role">특정 권한만</option>
+        </select>
+      </div>
+      <div id="fpDeptArea" style="margin-bottom:8px;display:none">
+        <label style="display:block;font-size:12px;color:var(--text-dim);margin-bottom:6px">허용 부서</label>
+        <div id="fpDeptList" style="display:flex;flex-direction:column;gap:6px;max-height:200px;overflow-y:auto;background:var(--bg-2);padding:10px;border-radius:6px"></div>
+      </div>
+      <div id="fpRoleArea" style="margin-bottom:8px;display:none">
+        <label style="display:block;font-size:12px;color:var(--text-dim);margin-bottom:6px">허용 권한</label>
+        <div style="display:flex;flex-direction:column;gap:6px;background:var(--bg-2);padding:10px;border-radius:6px">
+          <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="fpRoleLead" value="LEAD"><span>팀장 (LEAD)</span></label>
+          <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="fpRoleEmp" value="EMPLOYEE"><span>일반 직원 (EMPLOYEE)</span></label>
+        </div>
+      </div>
+      <div style="font-size:11px;color:var(--text-dim);margin-top:8px;line-height:1.5">💡 ADMIN·HR은 어떤 설정이든 모든 폴더에 접근할 수 있습니다</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('folderPermModal')">취소</button>
+      <button class="btn btn-primary" onclick="saveFolderPerm()">저장</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="holidayModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="holidayModalTitle">🎌 공휴일 추가</div>
+      <button class="modal-close" onclick="closeModal('holidayModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="margin-bottom:12px">
+        <label style="display:block;font-size:12px;color:var(--text-dim);margin-bottom:5px">날짜 <span style="color:var(--danger)">*</span></label>
+        <input type="date" id="hdDate" style="width:100%">
+      </div>
+      <div style="margin-bottom:12px">
+        <label style="display:block;font-size:12px;color:var(--text-dim);margin-bottom:5px">이름 <span style="color:var(--danger)">*</span></label>
+        <input type="text" id="hdName" placeholder="예: 임시공휴일, 회사 창립기념일" style="width:100%">
+      </div>
+      <div style="margin-bottom:8px">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+          <input type="checkbox" id="hdSubstitute">
+          <span style="font-size:13px">대체공휴일로 표시</span>
+        </label>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('holidayModal')">취소</button>
+      <button class="btn btn-primary" onclick="saveHoliday()">저장</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="empEditModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">👤 직원 정보 수정</div>
+      <button class="modal-close" onclick="closeModal('empEditModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="background:var(--bg-2);padding:8px 12px;border-radius:6px;margin-bottom:14px;font-size:12px">
+        <span style="color:var(--text-dim)">사번</span> <b id="emName">-</b>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+        <div>
+          <label style="display:block;font-size:12px;color:var(--text-dim);margin-bottom:5px">이름</label>
+          <input type="text" id="emFullName" style="width:100%">
+        </div>
+        <div>
+          <label style="display:block;font-size:12px;color:var(--text-dim);margin-bottom:5px">부서</label>
+          <input type="text" id="emDept" placeholder="예: 영업팀" style="width:100%">
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+        <div>
+          <label style="display:block;font-size:12px;color:var(--text-dim);margin-bottom:5px">직급</label>
+          <input type="text" id="emPosition" placeholder="예: 대리" style="width:100%">
+        </div>
+        <div>
+          <label style="display:block;font-size:12px;color:var(--text-dim);margin-bottom:5px">근무형태</label>
+          <select id="emWorkType" style="width:100%">
+            <option value="사무직">사무직</option>
+            <option value="현장직">현장직</option>
+            <option value="겸직">겸직</option>
+            <option value="시간제">시간제</option>
+            <option value="계약직">계약직</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+        <div>
+          <label style="display:block;font-size:12px;color:var(--text-dim);margin-bottom:5px">입사일</label>
+          <input type="date" id="emHireDate" style="width:100%" oninput="updateEmpLeaveHint()">
+        </div>
+        <div>
+          <label style="display:block;font-size:12px;color:var(--text-dim);margin-bottom:5px">연차 일수</label>
+          <input type="number" id="emAnnualLeave" min="0" max="100" style="width:100%">
+          <div id="emAnnualLeaveHint" style="font-size:11px;color:var(--text-dim);margin-top:4px"></div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+        <div>
+          <label style="display:block;font-size:12px;color:var(--text-dim);margin-bottom:5px">생년월일</label>
+          <input type="date" id="emBirth" style="width:100%">
+        </div>
+        <div>
+          <label style="display:block;font-size:12px;color:var(--text-dim);margin-bottom:5px">휴대전화</label>
+          <input type="text" id="emPhone" placeholder="010-0000-0000" style="width:100%">
+        </div>
+      </div>
+      <div style="margin-bottom:8px">
+        <label style="display:block;font-size:12px;color:var(--text-dim);margin-bottom:5px">이메일</label>
+        <input type="email" id="emEmail" placeholder="example@email.com" style="width:100%">
+      </div>
+      <div style="font-size:11px;color:var(--text-dim);line-height:1.6;margin-top:8px">💡 권한(역할) 변경은 별도 "직원 권한 관리"에서 가능합니다 (ADMIN 전용)</div>
+    </div>
+    <div class="modal-footer" style="justify-content:space-between">
+      <button class="btn btn-danger btn-sm" onclick="deactivateEmployee()">🚫 비활성화</button>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-secondary" onclick="closeModal('empEditModal')">취소</button>
+        <button class="btn btn-primary" onclick="saveEmployeeEdit()">저장</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/01-core.js?v=1"></script>
+<script src="js/02-lounge.js?v=1"></script>
+<script src="js/03-auth.js?v=1"></script>
+<script src="js/04-clock-home.js?v=1"></script>
+<script src="js/05-weekly-attendance.js?v=1"></script>
+<script src="js/06-calendar.js?v=1"></script>
+<script src="js/07-leave.js?v=1"></script>
+<script src="js/08-approval-list.js?v=1"></script>
+<script src="js/09-common.js?v=1"></script>
+<script src="js/10-push.js?v=1"></script>
+<script src="js/11-schedule.js?v=1"></script>
+<script src="js/12-attendance.js?v=1"></script>
+<script src="js/13-notice.js?v=1"></script>
+<script src="js/14-approval-process.js?v=1"></script>
+<script src="js/15-files-incidents.js?v=1"></script>
+<script src="js/16-weekly-report.js?v=1"></script>
+<script src="js/17-expense.js?v=1"></script>
+<script src="js/18-reports.js?v=1"></script>
+<script src="js/19-notifications-account.js?v=1"></script>
+<script src="js/20-worksites-misc.js?v=1"></script>
+<script src="js/21-admin.js?v=1"></script>
+<script src="js/22-hero-motion.js?v=1"></script>
+<script src="js/23-design-mypage.js?v=1"></script>
+<script src="js/24-dashboard-offline.js?v=1"></script>
+<script src="js/25-v2-nav.js?v=1"></script>
+<script src="js/26-field.js?v=1"></script>
+<script src="js/27-messenger.js?v=1"></script>
+<script src="js/28-ai.js?v=1"></script>
+<script src="js/29-init.js?v=1"></script>
+<script src="js/90-pwa.js?v=1"></script>
+
+<!-- ===== 모바일 하단 탭바 ===== -->
+<nav class="mobile-tabbar" id="mobileTabbar">
+  <button class="tab active" data-view="home" data-group="home" onclick="navigate('home')"><span class="ti">🏠</span><span>홈</span></button>
+  <button class="tab" data-group="chat" onclick="navigate('chat')"><span class="ti">💬</span><span>메신저</span><span class="tab-badge" id="tabBadgeChat" style="display:none">0</span></button>
+  <button class="tab" data-group="work" onclick="goWork()"><span class="ti">💼</span><span>업무</span><span class="tab-badge" id="tabBadgeWork" style="display:none">0</span></button>
+  <button class="tab" data-group="notif" onclick="openNotifications()"><span class="ti">🔔</span><span>알림</span><span class="tab-badge" id="tabBadgeNotif" style="display:none">0</span></button>
+  <button class="tab" data-group="more" onclick="toggleSidebar(true)"><span class="ti">⋯</span><span>더보기</span></button>
+</nav>
+<link rel="stylesheet" href="demo-assets/demo.css?v=1">
+<script src="demo-assets/demo-ui.js?v=1"></script>
+</body>
+</html>

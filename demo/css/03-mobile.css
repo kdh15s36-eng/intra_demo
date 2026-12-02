@@ -1,0 +1,169 @@
+/* SCV NET v2 · 03-mobile — index.html 에서 순서대로 불러옴 (순서 바꾸지 말 것) */
+/* ===== 스플래시 (초기 로딩 화면) ===== */
+#splash {
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  z-index: 9999;
+  transition: opacity 0.45s ease;
+}
+#splash.hide { opacity: 0; pointer-events: none; }
+.splash-logo {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--accent);
+}
+.splash-sub { font-size: 12px; color: var(--text-dim); }
+.splash-spinner {
+  width: 30px; height: 30px;
+  border: 3px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: splash-spin 0.8s linear infinite;
+}
+@keyframes splash-spin { to { transform: rotate(360deg); } }
+
+/* App / Login fade-in (자동 로그인 후 부드럽게 등장) */
+#app { opacity: 0; transition: opacity 0.4s ease; }
+#app.ready { opacity: 1; }
+#login { opacity: 0; transition: opacity 0.3s ease; }
+#login.ready { opacity: 1; }
+
+/* ===== 모바일 하단 탭바 ===== */
+
+/* ===== 반응형 ===== */
+@media (max-width: 1024px) {
+  .grid-4 { grid-template-columns: repeat(2, 1fr); }
+  .grid-3 { grid-template-columns: 1fr; }
+  .grid-2-1 { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) {
+  .sidebar { display: none; position: fixed; left: 0; top: 0; z-index: 50; width: min(280px, 82vw); height: 100vh; height: 100dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding-bottom: calc(90px + env(safe-area-inset-bottom)); }
+  .sidebar.open { display: block; box-shadow: 4px 0 16px rgba(0,0,0,0.5); }
+  .sidebar-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 49; }
+  .sidebar-backdrop.show { display: block; }
+  .topbar { padding: 0 12px; }
+  .topbar-search { display: none; }
+  .menu-btn { display: flex !important; }
+  .content { padding: 14px; padding-bottom: 80px; }
+  .grid-4 { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .grid-2 { grid-template-columns: 1fr; }
+  .form-grid { grid-template-columns: 1fr; }
+  .kpi { padding: 14px; }
+  .kpi-value { font-size: 20px; }
+  .checkin-time { font-size: 42px; }
+  .checkin-btn { width: 140px; height: 56px; font-size: 16px; }
+  .checkin-status { gap: 18px; padding: 12px 18px; }
+  .approval-row { grid-template-columns: auto 1fr; gap: 10px; }
+  .approval-flow, .approval-row > .badge { grid-column: 2; }
+  .file-row { grid-template-columns: 30px 1fr auto; gap: 10px; }
+  .file-row .file-meta-extra { display: none; }
+  .calendar-grid { font-size: 11px; }
+  .cal-day { min-height: 60px; padding: 3px; }
+  .cal-event { font-size: 9px; padding: 1px 4px; }
+  .page-title { font-size: 18px; }
+  .topbar-title { font-size: 14px; }
+  .user-chip-name { display: none; }
+  .topbar-action { width: 34px; height: 34px; }
+}
+
+/* ===== 모바일 종합 보정 (글자·줄간격·레이아웃) ===== */
+@media (max-width: 768px) {
+  html { -webkit-text-size-adjust: 100%; }
+  body { line-height: 1.6; letter-spacing: -0.01em; }
+
+  /* 페이지 헤더: 세로 스택 + 버튼 정돈 */
+  .page-header { flex-direction: column; align-items: stretch; gap: 10px; margin-bottom: 16px; }
+  .page-header > div:last-child:not(:first-child) { display: flex; flex-wrap: wrap; gap: 8px; }
+  .page-header .btn { flex: 1; min-width: 130px; justify-content: center; }
+  .page-title { font-size: 19px; line-height: 1.35; }
+  .page-desc { font-size: 12px; line-height: 1.5; margin-top: 2px; }
+
+  /* KPI: 1열 배치 + 여백 통일 */
+  .grid-3 { grid-template-columns: 1fr; gap: 10px; }
+  .kpi { padding: 14px 16px; }
+  .kpi-label { font-size: 12px; line-height: 1.4; }
+  .kpi-value { font-size: 22px; line-height: 1.3; margin-top: 4px; }
+  .kpi-sub { font-size: 11px; line-height: 1.5; }
+
+  /* 카드 */
+  .card { padding: 14px; border-radius: 12px; }
+  .card-header { flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+  .card-title { font-size: 14px; line-height: 1.4; }
+
+  /* 표: 가로 스크롤 + 셀 압축 */
+  .card { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .table { min-width: 560px; }
+  .table th, .table td { padding: 9px 8px; font-size: 12px; line-height: 1.45; }
+  .table th { font-size: 11px; white-space: nowrap; }
+  .table td { word-break: keep-all; }
+
+  /* 폼 필드 */
+  .field label { font-size: 12px; line-height: 1.4; margin-bottom: 5px; }
+  .field input, .field select, .field textarea {
+    font-size: 15px; padding: 11px 12px; line-height: 1.4;
+  }
+  .field { margin-bottom: 12px; }
+
+  /* 버튼: 터치 크기 확보 */
+  .btn { padding: 10px 14px; font-size: 13px; line-height: 1.3; min-height: 40px; }
+  .btn-sm { padding: 6px 10px; font-size: 12px; min-height: 32px; }
+  .chip { padding: 7px 12px; font-size: 12px; line-height: 1.3; }
+
+  /* 모달: 풀폭 근접 + 내부 여백 */
+  .modal { width: calc(100vw - 24px) !important; max-width: none !important; max-height: 88vh; margin: 0 12px; }
+  .modal-header { padding: 14px 16px; }
+  .modal-title { font-size: 15px; line-height: 1.4; }
+  .modal-body { padding: 14px 16px; max-height: calc(88vh - 130px); overflow-y: auto; }
+  .modal-footer { padding: 12px 16px; flex-wrap: wrap; gap: 8px; }
+  .modal-footer .btn { flex: 1; min-width: 100px; }
+
+  /* 배지·라벨 줄간격 */
+  .badge { font-size: 10px; line-height: 1.3; padding: 3px 8px; }
+
+  /* 결재 행 */
+  .approval-row { padding: 12px; gap: 8px; }
+  .approval-title { font-size: 14px; line-height: 1.4; }
+  .approval-meta { font-size: 11px; line-height: 1.5; }
+
+  /* 공지 */
+  .notice-title { font-size: 14px; line-height: 1.45; }
+  .notice-excerpt { font-size: 12px; line-height: 1.55; }
+
+  /* 출퇴근 카드 */
+  .checkin-card { padding: 20px 16px; }
+  .checkin-date { font-size: 13px; line-height: 1.5; }
+
+  /* 필터 영역: 필드 풀폭 정렬 */
+  .card-header .field { min-width: calc(50% - 6px) !important; flex: 1; }
+  .card-header > div { width: 100%; }
+
+  /* 좌측 사이드바 항목 줄간격 */
+  .nav-item { padding: 11px 14px; font-size: 14px; line-height: 1.4; }
+
+  /* 스케줄 그룹 헤더 */
+  .sch-group-row td { font-size: 10px !important; padding: 6px 10px !important; }
+
+  /* 홈 인사말 등 텍스트 블록 */
+  h1, h2, h3 { line-height: 1.4; }
+  p { line-height: 1.6; }
+}
+
+/* 초소형 화면 (아이폰 SE 등) */
+@media (max-width: 380px) {
+  .content { padding: 10px; padding-bottom: 80px; }
+  .grid-4 { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .kpi-value { font-size: 19px; }
+  .page-title { font-size: 17px; }
+  .checkin-time { font-size: 36px; }
+  .btn { font-size: 12px; padding: 9px 10px; }
+}
+.menu-btn { display: none; width: 38px; height: 38px; align-items: center; justify-content: center; font-size: 22px; cursor: pointer; }
+@media (min-width: 769px) { .topbar-title { padding-left: 4px; } }
+
